@@ -27,6 +27,7 @@ h1 span{color:var(--red)}
 .app b{display:block;font-size:18px}
 .app small{color:var(--sub);font-size:13px;line-height:1.4;display:block;margin-top:2px}
 .app .go{margin-left:auto;color:var(--sub);font-size:22px}
+.credit{text-align:center;margin-top:28px;font-size:13px;letter-spacing:.5px;color:#9a968d;font-style:italic}
 .note{color:var(--sub);font-size:12px;text-align:center;margin-top:18px}
 #view{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}
 #bar{flex:none;display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;background:var(--card);border-bottom:1px solid var(--line)}
@@ -43,17 +44,18 @@ h1 span{color:var(--red)}
 <body>
 <main id="home">
   <h1>日本語 <span>공부방</span></h1>
-  <p class="lead">회화 · 기초 · 한자를 한곳에서 공부해요</p>
-  <button class="app" data-app="kaiwa"><span class="ic" style="background:#1f6f78">話</span><span><b>일본어 회화 1000</b><small>상황별 생활 회화 표현과 발음 듣기</small></span><span class="go">›</span></button>
+  <p class="lead">기초 · 한자 · 회화를 한곳에서 공부해요</p>
   <button class="app" data-app="basic"><span class="ic" style="background:#4f46e5">あ</span><span><b>일본어 기초 (Nihongo Step)</b><small>50음도 · 단어장 · 퀴즈 · N5~N3 단계별</small></span><span class="go">›</span></button>
   <button class="app" data-app="kanji"><span class="ic" style="background:#b8322a">漢</span><span><b>일본어 교육한자 1026</b><small>초등 1~6학년 1026자 · 카드 · 퀴즈 · 오답 복습</small></span><span class="go">›</span></button>
+  <button class="app" data-app="kaiwa"><span class="ic" style="background:#1f6f78">話</span><span><b>일본어 회화 1000</b><small>상황별 생활 회화 표현과 발음 듣기</small></span><span class="go">›</span></button>
   <p class="note">한 번 열어 두면 인터넷 없이도 사용할 수 있어요.<br>공부 기록은 각 기기에 저장돼요.</p>
+  <p class="credit">Designed by cK</p>
 </main>
 
 <section id="view" hidden>
   <div id="bar">
     <button id="back">‹ 홈</button><span id="ttl"></span>
-    <div id="sw"><button data-app="kaiwa">회화</button><button data-app="basic">기초</button><button data-app="kanji">한자</button></div>
+    <div id="sw"><button data-app="basic">기초</button><button data-app="kanji">한자</button><button data-app="kaiwa">회화</button></div>
   </div>
   <div id="frames"></div>
 </section>
