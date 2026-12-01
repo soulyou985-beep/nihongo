@@ -110,6 +110,12 @@ h2{font-size:16px;margin:22px 0 10px}
 .opt:disabled{cursor:default}
 .feedback{text-align:center;margin-top:12px;min-height:24px;font-weight:600}
 .result{text-align:center;padding:30px 16px}
+.review{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;border-radius:16px;padding:16px 18px;margin:4px 0 14px;background:var(--accent);color:#fff;box-shadow:var(--shadow);cursor:pointer}
+.review .ic{font-family:var(--jp);font-size:30px;line-height:1}
+.review b{display:block;font-size:17px}
+.review span{font-size:13px;opacity:.9}
+.review.done{background:var(--ok-soft);color:var(--ok);cursor:default}
+.badge.b{background:var(--accent-soft);color:var(--accent)}
 .result .score{font-size:56px;font-weight:800}
 .wronglist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:14px 0}
 .wronglist span{font-family:var(--jp);font-size:28px;background:var(--bad-soft);border-radius:8px;padding:2px 8px}
@@ -173,6 +179,24 @@ function load(){ try{ return JSON.parse(localStorage.getItem(SKEY))||{}; }catch(
 let S = Object.assign({grade:1, known:{}, wrong:{}, qtype:"hun", qlen:10, autoSay:false, stats:{}}, load());
 function save(){ try{ localStorage.setItem(SKEY, JSON.stringify(S)); }catch(e){} }
 
+// ---------- 간격 반복 복습 (1·3·7·14·30일) ----------
+const SRS_INT=[0,1,3,7,14,30];
+const today=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/86400000);};
+if(!S.srs){ // 처음 한 번: 기존 기록으로 복습 일정 만들기
+  S.srs={}; const t=today(); let n=0;
+  Object.keys(S.wrong||{}).forEach(k=>{S.srs[k]={b:1,d:t};});
+  Object.keys(S.known||{}).forEach(k=>{ if(!S.srs[k]) S.srs[k]={b:2,d:t+1+(n++%7)}; });
+  save();
+}
+function srsReview(k,ok){
+  const t=today(), c=S.srs[k]||{b:0,d:t};
+  if(ok){ if(c.l!==t||c.b===0){ c.b=Math.min(5,c.b+1); c.d=t+SRS_INT[c.b]; } }
+  else { c.b=1; c.d=t+1; }
+  c.l=t; S.srs[k]=c;
+}
+const dueList=()=>{const t=today();return K.filter(o=>S.srs[o.k]&&S.srs[o.k].d<=t);};
+const dueTomorrow=()=>{const t=today()+1;return K.filter(o=>S.srs[o.k]&&S.srs[o.k].d===t).length;};
+
 // ---------- helpers ----------
 const $ = s=>document.querySelector(s);
 const esc = s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -220,6 +244,7 @@ function render(opts){
   const app=$("#app");
   if(view==="home") app.innerHTML=homeView(), bindHome();
   else if(view==="cards") startCards(opts);
+  else if(view==="review") startReview();
   else if(view==="quizSetup") app.innerHTML=quizSetupView(opts), bindQuizSetup(opts);
   else if(view==="quiz") startQuiz(opts);
   else if(view==="list") app.innerHTML=listView(), bindList();
@@ -245,7 +270,11 @@ function homeView(){
   }
   const akc=knownCount(K);
   const p=pool(), wn=wrongIn(p).length;
+  const due=dueList().length, tm=dueTomorrow();
+  const rv = due ? `<button class="review" id="mReview"><span class="ic">復</span><span><b>오늘 복습할 한자 ${due}자</b><span>잊어버리기 전에 딱 맞춰 다시 보기</span></span></button>`
+    : `<div class="review done"><span class="ic">✓</span><span><b>오늘 복습 끝!</b><span>${tm?`내일 복습할 한자 ${tm}자`:"카드나 퀴즈로 공부하면 복습 일정이 생겨요"}</span></span></div>`;
   return `${topbar("일본어 교육한자 1026",false)}
+  ${rv}
   <div class="grades">${g}</div>
   <div class="all-row"><button class="grade ${S.grade==="all"?"on":""}" data-grade="all"><b>전체</b><div class="bar"><i style="width:${akc/K.length*100}%"></i></div><span class="cnt">${akc} / ${K.length}자</span></button></div>
   <h2>${gname(S.grade)} 학습하기</h2>
@@ -261,6 +290,7 @@ function homeView(){
 function bindHome(){
   document.querySelectorAll("[data-grade]").forEach(b=>b.onclick=()=>{S.grade=b.dataset.grade==="all"?"all":+b.dataset.grade;save();render();});
   $("#mCards").onclick=()=>go("cards",{list:pool()});
+  const rb=$("#mReview"); if(rb) rb.onclick=()=>go("review");
   $("#mUnknown").onclick=()=>{const l=pool().filter(o=>!S.known[o.k]); if(!l.length){toast("모두 외웠어요! 🎉");return;} go("cards",{list:l,shuffle:true,title:"안 외운 한자"});};
   $("#mQuiz").onclick=()=>go("quizSetup",{});
   $("#mWrong").onclick=()=>go("quizSetup",{wrongOnly:true});
@@ -299,6 +329,7 @@ function startCards(opts){
   function move(d){ i=(i+d+list.length)%list.length; flipped=false; draw(); }
   function mark(ok){
     const o=list[i];
+    srsReview(o.k,ok);
     if(ok){ S.known[o.k]=1; delete S.wrong[o.k]; } else { delete S.known[o.k]; S.wrong[o.k]=(S.wrong[o.k]||0)+1; if(!flipped){flipped=true; save(); draw(); return;} }
     save();
     if(i===list.length-1){ toast(`${list.length}자 한 바퀴 완료!`); }
@@ -312,6 +343,47 @@ function startCards(opts){
     else if(e.key==="ArrowUp"||e.key==="1") mark(true);
     else if(e.key==="ArrowDown"||e.key==="2") mark(false);
   };
+  draw();
+}
+
+// ---------- 오늘 복습 ----------
+function startReview(){
+  let queue=shuffle(dueList()); const total=queue.length; let flipped=false, good=0, again=0; const seenWrong={};
+  if(!total){ go("home"); return; }
+  function draw(){
+    if(!queue.length) return done();
+    const o=queue[0], c=S.srs[o.k]||{b:0};
+    $("#app").innerHTML = `${topbar("오늘 복습")}
+    <div class="study-head"><span class="title"></span><span class="prog">남은 한자 ${queue.length} / ${total}</span></div>
+    <div class="bar" style="margin-bottom:12px"><i style="width:${(total-queue.length)/total*100}%"></i></div>
+    <div class="card flash" id="flash"><span class="badge b">${c.b}단계</span>
+      ${flipped ? `<div class="back">${detailHTML(o)}</div>` : `<div class="big">${o.k}</div><div class="hint">떠올려 본 뒤 눌러서 확인 (스페이스)</div>`}
+    </div>
+    <div class="actions"><button class="btn no" id="no">몰라요</button><button class="btn yes" id="yes">알아요</button></div>
+    <p class="small muted" style="text-align:center;margin-top:12px">알아요 → 다음 복습 ${SRS_INT[Math.min(5,(c.b||0)+1)]}일 뒤 · 몰라요 → 내일 다시</p>`;
+    $("#flash").onclick=()=>{flipped=!flipped;draw();};
+    $("#yes").onclick=()=>mark(true); $("#no").onclick=()=>mark(false);
+    if(flipped && S.autoSay && o.er) say(o.er);
+  }
+  function mark(ok){
+    const o=queue[0];
+    if(!ok && !flipped){ flipped=true; draw(); return; }
+    if(ok && !seenWrong[o.k]){ srsReview(o.k,true); S.known[o.k]=1; delete S.wrong[o.k]; good++; queue.shift(); }
+    else if(ok){ queue.shift(); }                    // 오늘 틀렸다가 다시 맞힘: 일정은 내일 그대로
+    else { if(!seenWrong[o.k]){ srsReview(o.k,false); delete S.known[o.k]; S.wrong[o.k]=(S.wrong[o.k]||0)+1; again++; seenWrong[o.k]=1; } queue.push(queue.shift()); }
+    save(); flipped=false; draw();
+  }
+  function done(){
+    $("#app").innerHTML = `${topbar("오늘 복습")}
+    <div class="card result"><div class="muted">오늘 복습 완료</div><div class="score">🎉</div>
+      <div>${total}자 복습 · 한 번에 맞힘 ${good}자 · 내일 다시 ${again}자</div>
+      <div class="small muted" style="margin-top:10px">내일 복습할 한자 ${dueTomorrow()}자</div>
+      <div class="actions" style="margin-top:20px"><button class="btn pri" data-go="home" style="grid-column:1/-1">처음으로</button></div></div>`;
+  }
+  document.onkeydown=e=>{ if(view!=="review") return;
+    if(e.key===" "){e.preventDefault();flipped=!flipped;draw();}
+    else if(e.key==="ArrowUp"||e.key==="1") mark(true);
+    else if(e.key==="ArrowDown"||e.key==="2") mark(false); };
   draw();
 }
 
@@ -380,6 +452,7 @@ function startQuiz(opts){
     const q=qs[i], o=q.o, chosen=q.opts[j], ok=chosen.k===o.k;
     document.querySelectorAll(".opt").forEach((b,idx)=>{ b.disabled=true;
       if(q.opts[idx].k===o.k) b.classList.add("right"); else if(idx===j) b.classList.add("wrong"); });
+    srsReview(o.k,ok);
     const st=S.stats[o.k]||(S.stats[o.k]={c:0,w:0});
     if(ok){ score++; st.c++; if(opts.wrongOnly || S.wrong[o.k]){ delete S.wrong[o.k]; } }
     else { st.w++; S.wrong[o.k]=(S.wrong[o.k]||0)+1; delete S.known[o.k]; missed.push(o); }
