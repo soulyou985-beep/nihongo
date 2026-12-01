@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#b8322a">
+<title>교육한자 학습</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="교육한자">
+<script>window.__PWA=true;</script>
+<style>
+:root{
+  --bg:#f7f4ef; --card:#ffffff; --ink:#1f1d1a; --sub:#6b665e; --line:#e3ddd3;
+  --accent:#b8322a; --accent-soft:#f6e3e0; --ok:#2f7d4f; --ok-soft:#e0f0e6; --bad:#b8322a; --bad-soft:#f8e1de;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.06);
+  --jp:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","MS Mincho",serif;
+  --jps:"Hiragino Sans","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans JP",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#161514;--card:#211f1d;--ink:#f1ede6;--sub:#a59f95;--line:#35322e;
+    --accent:#e2675d;--accent-soft:#3a2321;--ok:#62c08a;--ok-soft:#1e3328;--bad:#e2675d;--bad-soft:#3a2321;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.3);}
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  -webkit-tap-highlight-color:transparent}
+body{min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 48px}
+header.top{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+header.top h1{font-size:20px;margin:0;flex:1;letter-spacing:-.3px}
+header.top h1 .seal{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:7px;
+  background:var(--accent);color:#fff;font-family:var(--jp);font-size:20px;margin-right:8px;vertical-align:middle}
+.icon-btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px}
+.muted{color:var(--sub)}
+.small{font-size:13px}
+h2{font-size:16px;margin:22px 0 10px}
+
+/* grade grid */
+.grades{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grade{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:12px 10px;text-align:left;position:relative}
+.grade.on{border-color:var(--accent);background:var(--accent-soft)}
+.grade b{font-size:17px;display:block}
+.grade .cnt{font-size:12px;color:var(--sub)}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:6px;transition:width .3s}
+.all-row{margin-top:10px}
+.all-row .grade{width:100%;display:flex;align-items:center;gap:12px}
+.all-row .grade .bar{flex:1;margin:0}
+
+.modes{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.mode{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:16px;text-align:left;box-shadow:var(--shadow)}
+.mode .ic{font-family:var(--jp);font-size:26px;color:var(--accent);line-height:1}
+.mode b{display:block;margin-top:8px;font-size:16px}
+.mode span{font-size:12.5px;color:var(--sub)}
+.mode:disabled{opacity:.45;cursor:default}
+
+/* study */
+.study-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.study-head .title{flex:1;font-weight:600}
+.prog{font-size:13px;color:var(--sub)}
+.flash{min-height:380px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  cursor:pointer;user-select:none;position:relative}
+.big{font-family:var(--jp);font-size:min(42vw,170px);line-height:1.1}
+.hint{font-size:13px;color:var(--sub);margin-top:10px}
+.back{width:100%}
+.back .k{font-family:var(--jp);font-size:72px;line-height:1.1}
+.hun{font-size:24px;font-weight:700;margin:6px 0 14px}
+.rd{display:grid;grid-template-columns:60px 1fr;gap:6px 10px;text-align:left;max-width:420px;margin:0 auto;font-size:17px}
+.rd dt{color:var(--sub);font-size:13px;padding-top:3px}
+.rd dd{margin:0;font-family:var(--jps)}
+.ex{margin-top:16px;padding:12px;border-radius:10px;background:var(--bg);display:inline-block;min-width:60%}
+.ex .w{font-family:var(--jp);font-size:26px}
+.ex .r{font-family:var(--jps);color:var(--sub)}
+.say{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 10px;font-size:13px;margin-left:6px;vertical-align:middle}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.btn{border:none;border-radius:12px;padding:14px;font-size:16px;font-weight:600}
+.btn.no{background:var(--bad-soft);color:var(--bad)}
+.btn.yes{background:var(--ok-soft);color:var(--ok)}
+.btn.pri{background:var(--accent);color:#fff}
+.btn.ghost{background:var(--card);border:1px solid var(--line)}
+.nav{display:flex;gap:10px;margin-top:10px}
+.nav .btn{flex:1;padding:10px;font-size:14px;font-weight:500}
+.badge{position:absolute;top:12px;right:12px;font-size:12px;padding:3px 8px;border-radius:999px}
+.badge.k{background:var(--ok-soft);color:var(--ok)}
+.badge.w{background:var(--bad-soft);color:var(--bad)}
+
+/* quiz */
+.qtypes{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:14px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.q{text-align:center;padding:26px 16px}
+.q .ask{font-size:13px;color:var(--sub);margin-bottom:8px}
+.q .qk{font-family:var(--jp);font-size:96px;line-height:1.15}
+.q .qw{font-family:var(--jp);font-size:56px;line-height:1.2}
+.q .qt{font-size:30px;font-weight:700;margin:20px 0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.opt{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:16px 8px;font-size:18px;min-height:64px}
+.opt.jp{font-family:var(--jp);font-size:34px}
+.opt.jr{font-family:var(--jps)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.opt:disabled{cursor:default}
+.feedback{text-align:center;margin-top:12px;min-height:24px;font-weight:600}
+.result{text-align:center;padding:30px 16px}
+.result .score{font-size:56px;font-weight:800}
+.wronglist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:14px 0}
+.wronglist span{font-family:var(--jp);font-size:28px;background:var(--bad-soft);border-radius:8px;padding:2px 8px}
+
+/* list */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.cell{aspect-ratio:1;border:1px solid var(--line);background:var(--card);border-radius:10px;font-family:var(--jp);font-size:32px;position:relative;padding:0}
+.cell.known{background:var(--ok-soft);border-color:transparent}
+.cell.wrong::after{content:"";position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--bad)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.search{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;margin-bottom:10px}
+
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal .card{max-width:480px;width:100%;max-height:90vh;overflow:auto;position:relative;text-align:center;padding:24px 16px}
+.close{position:absolute;top:8px;right:8px;border:none;background:none;font-size:24px;color:var(--sub)}
+
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.toggle-row:last-child{border-bottom:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.hidden{display:none!important}
+@media (max-width:420px){.grades{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div style="max-width:520px;margin:40px auto;padding:20px;border:2px solid #b8322a;border-radius:12px;font-size:16px;line-height:1.7;background:#fff;color:#222">
+    <b style="font-size:19px">교육한자 학습 프로그램</b><br><br>
+    이 화면이 보인다면 <b>메일·메신저의 미리보기</b>로 열린 것입니다.
+    미리보기에서는 프로그램이 실행되지 않습니다.<br><br>
+    <b>여는 방법</b><br>
+    1. 첨부파일을 <b>다운로드(저장)</b>합니다.<br>
+    2. 저장된 파일을 <b>크롬·엣지·사파리 같은 웹 브라우저</b>로 엽니다.<br>
+    &nbsp;&nbsp;&nbsp;(PC: 파일 우클릭 → 연결 프로그램 → Chrome/Edge)<br>
+    &nbsp;&nbsp;&nbsp;(안드로이드: 다운로드한 파일 → Chrome으로 열기)<br><br>
+    한 번 저장해 두면 그 다음부터는 인터넷 없이 사용할 수 있습니다.
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+window.KANJI_DATA={"1":"一\t한 일\tイチ、イツ\tひと、ひと(つ)\t一月\tいちがつ\t1월\n右\t오른쪽 우\tウ、ユウ\tみぎ\t右手\tみぎて\t오른손\n雨\t비 우\tウ\tあめ、あま\t大雨\tおおあめ\t큰비, 폭우\n円\t둥글 원\tエン\tまる(い)\t百円\tひゃくえん\t100엔\n王\t임금 왕\tオウ\t\t王様\tおうさま\t임금님\n音\t소리 음\tオン、イン\tおと、ね\t音楽\tおんがく\t음악\n下\t아래 하\tカ、ゲ\tした、しも、もと、さ(げる)、さ(がる)、くだ(る)、くだ(す)、くだ(さる)、お(ろす)、お(りる)\t地下\tちか\t지하\n火\t불 화\tカ\tひ、ほ\t火曜日\tかようび\t화요일\n花\t꽃 화\tカ\tはな\t花火\tはなび\t불꽃놀이\n貝\t조개 패\t\tかい\t貝がら\tかいがら\t조개껍데기\n学\t배울 학\tガク\tまな(ぶ)\t学校\tがっこう\t학교\n気\t기운 기\tキ、ケ\t\t元気\tげんき\t건강함, 기운\n九\t아홉 구\tキュウ、ク\tここの、ここの(つ)\t九月\tくがつ\t9월\n休\t쉴 휴\tキュウ\tやす(む)、やす(まる)、やす(める)\t休日\tきゅうじつ\t휴일\n玉\t구슬 옥\tギョク\tたま\tお年玉\tおとしだま\t세뱃돈\n金\t쇠 금\tキン、コン\tかね、かな\tお金\tおかね\t돈\n空\t빌 공\tクウ\tそら、あ(く)、あ(ける)、から\t空気\tくうき\t공기\n月\t달 월\tゲツ、ガツ\tつき\t今月\tこんげつ\t이번 달\n犬\t개 견\tケン\tいぬ\t子犬\tこいぬ\t강아지\n見\t볼 견\tケン\tみ(る)、み(える)、み(せる)\t見学\tけんがく\t견학\n五\t다섯 오\tゴ\tいつ、いつ(つ)\t五月\tごがつ\t5월\n口\t입 구\tコウ、ク\tくち\t入り口\tいりぐち\t입구\n校\t학교 교\tコウ\t\t校長\tこうちょう\t교장\n左\t왼 좌\tサ\tひだり\t左手\tひだりて\t왼손\n三\t석 삼\tサン\tみ、み(つ)、みっ(つ)\t三月\tさんがつ\t3월\n山\t메 산\tサン\tやま\t火山\tかざん\t화산\n子\t아들 자\tシ、ス\tこ\t子供\tこども\t어린이\n四\t넉 사\tシ\tよ、よ(つ)、よっ(つ)、よん\t四月\tしがつ\t4월\n糸\t실 사\tシ\tいと\t毛糸\tけいと\t털실\n字\t글자 자\tジ\tあざ\t漢字\tかんじ\t한자\n耳\t귀 이\tジ\tみみ\t耳たぶ\tみみたぶ\t귓불\n七\t일곱 칠\tシチ\tなな、なな(つ)、なの\t七月\tしちがつ\t7월\n車\t수레 차(거)\tシャ\tくるま\t電車\tでんしゃ\t전철\n手\t손 수\tシュ\tて、た\t上手\tじょうず\t능숙함\n十\t열 십\tジュウ、ジッ\tとお、と\t十分\tじゅうぶん\t충분함\n出\t날 출\tシュツ、スイ\tで(る)、だ(す)\t出口\tでぐち\t출구\n女\t여자 녀\tジョ、ニョ、ニョウ\tおんな、め\t女の子\tおんなのこ\t여자아이\n小\t작을 소\tショウ\tちい(さい)、こ、お\t小学校\tしょうがっこう\t초등학교\n上\t윗 상\tジョウ、ショウ\tうえ、うわ、かみ、あ(げる)、あ(がる)、のぼ(る)、のぼ(せる)、のぼ(す)\t上着\tうわぎ\t겉옷\n森\t수풀 삼\tシン\tもり\t森林\tしんりん\t삼림\n人\t사람 인\tジン、ニン\tひと\t日本人\tにほんじん\t일본인\n水\t물 수\tスイ\tみず\t水曜日\tすいようび\t수요일\n正\t바를 정\tセイ、ショウ\tただ(しい)、ただ(す)、まさ\t正月\tしょうがつ\t설날\n生\t날 생\tセイ、ショウ\tい(きる)、い(かす)、い(ける)、う(まれる)、う(む)、お(う)、は(える)、は(やす)、き、なま\t先生\tせんせい\t선생님\n青\t푸를 청\tセイ、ショウ\tあお、あお(い)\t青空\tあおぞら\t푸른 하늘\n夕\t저녁 석\tセキ\tゆう\t夕方\tゆうがた\t저녁 무렵\n石\t돌 석\tセキ、シャク、コク\tいし\t石油\tせきゆ\t석유\n赤\t붉을 적\tセキ、シャク\tあか、あか(い)、あか(らむ)、あか(らめる)\t赤ちゃん\tあかちゃん\t아기\n千\t일천 천\tセン\tち\t千円\tせんえん\t1000엔\n川\t내 천\tセン\tかわ\t小川\tおがわ\t시내, 개울\n先\t먼저 선\tセン\tさき\t先週\tせんしゅう\t지난주\n早\t이를 조\tソウ、サッ\tはや(い)、はや(まる)、はや(める)\t早朝\tそうちょう\t이른 아침\n草\t풀 초\tソウ\tくさ\t草花\tくさばな\t화초\n足\t발 족\tソク\tあし、た(りる)、た(る)、た(す)\t遠足\tえんそく\t소풍\n村\t마을 촌\tソン\tむら\t村長\tそんちょう\t촌장\n大\t큰 대\tダイ、タイ\tおお、おお(きい)、おお(いに)\t大学\tだいがく\t대학\n男\t사내 남\tダン、ナン\tおとこ\t男の子\tおとこのこ\t남자아이\n竹\t대 죽\tチク\tたけ\t竹林\tちくりん\t대나무 숲\n中\t가운데 중\tチュウ、ジュウ\tなか\t中学校\tちゅうがっこう\t중학교\n虫\t벌레 충\tチュウ\tむし\t昆虫\tこんちゅう\t곤충\n町\t밭두둑 정\tチョウ\tまち\t町長\tちょうちょう\t정장(읍장)\n天\t하늘 천\tテン\tあめ、あま\t天気\tてんき\t날씨\n田\t밭 전\tデン\tた\t田んぼ\tたんぼ\t논\n土\t흙 토\tド、ト\tつち\t土曜日\tどようび\t토요일\n二\t두 이\tニ\tふた、ふた(つ)\t二月\tにがつ\t2월\n日\t날 일\tニチ、ジツ\tひ、か\t毎日\tまいにち\t매일\n入\t들 입\tニュウ\tい(る)、い(れる)、はい(る)\t入学\tにゅうがく\t입학\n年\t해 년\tネン\tとし\t来年\tらいねん\t내년\n白\t흰 백\tハク、ビャク\tしろ、しら、しろ(い)\t白鳥\tはくちょう\t백조\n八\t여덟 팔\tハチ\tや、や(つ)、やっ(つ)、よう\t八月\tはちがつ\t8월\n百\t일백 백\tヒャク\t\t百点\tひゃくてん\t100점\n文\t글월 문\tブン、モン\tふみ\t文字\tもじ\t문자\n木\t나무 목\tボク、モク\tき、こ\t木曜日\tもくようび\t목요일\n本\t근본 본\tホン\tもと\t日本\tにほん\t일본\n名\t이름 명\tメイ、ミョウ\tな\t名前\tなまえ\t이름\n目\t눈 목\tモク、ボク\tめ、ま\t目玉\tめだま\t눈알\n立\t설 립\tリツ、リュウ\tた(つ)、た(てる)\t国立\tこくりつ\t국립\n力\t힘 력\tリョク、リキ\tちから\t努力\tどりょく\t노력\n林\t수풀 림\tリン\tはやし\t山林\tさんりん\t산림\n六\t여섯 륙\tロク\tむ、む(つ)、むっ(つ)、むい\t六月\tろくがつ\t6월","2":"引\t끌 인\tイン\tひ(く)、ひ(ける)\t引力\tいんりょく\t인력\n羽\t깃 우\tウ\tは、はね\t羽毛\tうもう\t깃털\n雲\t구름 운\tウン\tくも\t雨雲\tあまぐも\t비구름\n園\t동산 원\tエン\tその\t公園\tこうえん\t공원\n遠\t멀 원\tエン、オン\tとお(い)\t遠足\tえんそく\t소풍\n何\t어찌 하\tカ\tなに、なん\t何人\tなんにん\t몇 명\n科\t과목 과\tカ\t\t科学\tかがく\t과학\n夏\t여름 하\tカ、ゲ\tなつ\t夏休み\tなつやすみ\t여름 방학\n家\t집 가\tカ、ケ\tいえ、や\t家族\tかぞく\t가족\n歌\t노래 가\tカ\tうた、うた(う)\t歌手\tかしゅ\t가수\n画\t그림 화\tガ、カク\t\t画家\tがか\t화가\n回\t돌 회\tカイ、エ\tまわ(る)、まわ(す)\t今回\tこんかい\t이번\n会\t모일 회\tカイ、エ\tあ(う)\t会話\tかいわ\t회화\n海\t바다 해\tカイ\tうみ\t海岸\tかいがん\t해안\n絵\t그림 회\tカイ、エ\t\t絵本\tえほん\t그림책\n外\t바깥 외\tガイ、ゲ\tそと、ほか、はず(す)、はず(れる)\t外国\tがいこく\t외국\n角\t뿔 각\tカク\tかど、つの\t三角\tさんかく\t삼각\n楽\t즐길 락\tガク、ラク\tたの(しい)、たの(しむ)\t音楽\tおんがく\t음악\n活\t살 활\tカツ\t\t生活\tせいかつ\t생활\n間\t사이 간\tカン、ケン\tあいだ、ま\t時間\tじかん\t시간\n丸\t둥글 환\tガン\tまる、まる(い)、まる(める)\t丸顔\tまるがお\t둥근 얼굴\n岩\t바위 암\tガン\tいわ\t岩石\tがんせき\t암석\n顔\t얼굴 안\tガン\tかお\t笑顔\tえがお\t웃는 얼굴\n汽\t물 끓는 김 기\tキ\t\t汽車\tきしゃ\t기차\n記\t기록할 기\tキ\tしる(す)\t日記\tにっき\t일기\n帰\t돌아갈 귀\tキ\tかえ(る)、かえ(す)\t帰国\tきこく\t귀국\n弓\t활 궁\tキュウ\tゆみ\t弓道\tきゅうどう\t궁도\n牛\t소 우\tギュウ\tうし\t牛肉\tぎゅうにく\t소고기\n魚\t물고기 어\tギョ\tうお、さかな\t金魚\tきんぎょ\t금붕어\n京\t서울 경\tキョウ、ケイ\t\t東京\tとうきょう\t도쿄\n強\t강할 강\tキョウ、ゴウ\tつよ(い)、つよ(まる)、つよ(める)、し(いる)\t勉強\tべんきょう\t공부\n教\t가르칠 교\tキョウ\tおし(える)、おそ(わる)\t教室\tきょうしつ\t교실\n近\t가까울 근\tキン\tちか(い)\t近所\tきんじょ\t근처\n兄\t형 형\tケイ、キョウ\tあに\t兄弟\tきょうだい\t형제\n形\t모양 형\tケイ、ギョウ\tかた、かたち\t人形\tにんぎょう\t인형\n計\t셀 계\tケイ\tはか(る)、はか(らう)\t時計\tとけい\t시계\n元\t으뜸 원\tゲン、ガン\tもと\t元気\tげんき\t건강함, 기운\n言\t말씀 언\tゲン、ゴン\tい(う)、こと\t言葉\tことば\t말, 단어\n原\t언덕 원\tゲン\tはら\t草原\tそうげん\t초원\n戸\t집 호\tコ\tと\t戸口\tとぐち\t출입구\n古\t예 고\tコ\tふる(い)、ふる(す)\t古本\tふるほん\t헌책\n午\t낮 오\tゴ\t\t午後\tごご\t오후\n後\t뒤 후\tゴ、コウ\tのち、うし(ろ)、あと、おく(れる)\t後半\tこうはん\t후반\n語\t말씀 어\tゴ\tかた(る)、かた(らう)\t国語\tこくご\t국어\n工\t장인 공\tコウ、ク\t\t工場\tこうじょう\t공장\n公\t공평할 공\tコウ\tおおやけ\t公園\tこうえん\t공원\n広\t넓을 광\tコウ\tひろ(い)、ひろ(まる)、ひろ(める)、ひろ(がる)、ひろ(げる)\t広場\tひろば\t광장\n交\t사귈 교\tコウ\tまじ(わる)、まじ(える)、ま(じる)、ま(ざる)、ま(ぜる)、か(う)、か(わす)\t交通\tこうつう\t교통\n光\t빛 광\tコウ\tひか(る)、ひかり\t日光\tにっこう\t햇빛\n考\t생각할 고\tコウ\tかんが(える)\t考古学\tこうこがく\t고고학\n行\t다닐 행\tコウ、ギョウ、アン\tい(く)、ゆ(く)、おこな(う)\t旅行\tりょこう\t여행\n高\t높을 고\tコウ\tたか(い)、たか、たか(まる)、たか(める)\t高校\tこうこう\t고등학교\n黄\t누를 황\tコウ、オウ\tき、こ\t黄色\tきいろ\t노란색\n合\t합할 합\tゴウ、ガッ、カッ\tあ(う)、あ(わす)、あ(わせる)\t試合\tしあい\t시합\n谷\t골 곡\tコク\tたに\t谷間\tたにま\t골짜기\n国\t나라 국\tコク\tくに\t外国\tがいこく\t외국\n黒\t검을 흑\tコク\tくろ、くろ(い)\t黒板\tこくばん\t칠판\n今\t이제 금\tコン、キン\tいま\t今日\tきょう\t오늘\n才\t재주 재\tサイ\t\t天才\tてんさい\t천재\n細\t가늘 세\tサイ\tほそ(い)、ほそ(る)、こま(か)、こま(かい)\t細工\tさいく\t세공\n作\t지을 작\tサク、サ\tつく(る)\t作文\tさくぶん\t작문\n算\t셈 산\tサン\t\t計算\tけいさん\t계산\n止\t그칠 지\tシ\tと(まる)、と(める)\t中止\tちゅうし\t중지\n市\t저자 시\tシ\tいち\t市場\tいちば\t시장\n矢\t화살 시\tシ\tや\t矢印\tやじるし\t화살표\n姉\t손위 누이 자\tシ\tあね\t姉妹\tしまい\t자매\n思\t생각 사\tシ\tおも(う)\t思い出\tおもいで\t추억\n紙\t종이 지\tシ\tかみ\t手紙\tてがみ\t편지\n寺\t절 사\tジ\tてら\t山寺\tやまでら\t산사\n自\t스스로 자\tジ、シ\tみずか(ら)\t自分\tじぶん\t자기 자신\n時\t때 시\tジ\tとき\t時間\tじかん\t시간\n室\t집 실\tシツ\tむろ\t教室\tきょうしつ\t교실\n社\t모일 사\tシャ\tやしろ\t会社\tかいしゃ\t회사\n弱\t약할 약\tジャク\tよわ(い)、よわ(る)、よわ(まる)、よわ(める)\t弱点\tじゃくてん\t약점\n首\t머리 수\tシュ\tくび\t首都\tしゅと\t수도\n秋\t가을 추\tシュウ\tあき\t秋分\tしゅうぶん\t추분\n週\t돌 주\tシュウ\t\t毎週\tまいしゅう\t매주\n春\t봄 춘\tシュン\tはる\t春休み\tはるやすみ\t봄 방학\n書\t글 서\tショ\tか(く)\t図書館\tとしょかん\t도서관\n少\t적을 소\tショウ\tすく(ない)、すこ(し)\t少年\tしょうねん\t소년\n場\t마당 장\tジョウ\tば\t工場\tこうじょう\t공장\n色\t빛 색\tショク、シキ\tいろ\t景色\tけしき\t경치\n食\t밥 식\tショク、ジキ\tく(う)、く(らう)、た(べる)\t食事\tしょくじ\t식사\n心\t마음 심\tシン\tこころ\t安心\tあんしん\t안심\n新\t새 신\tシン\tあたら(しい)、あら(た)、にい\t新聞\tしんぶん\t신문\n親\t친할 친\tシン\tおや、した(しい)、した(しむ)\t親切\tしんせつ\t친절\n図\t그림 도\tズ、ト\tはか(る)\t地図\tちず\t지도\n数\t셈 수\tスウ、ス\tかず、かぞ(える)\t数学\tすうがく\t수학\n西\t서녘 서\tセイ、サイ\tにし\t西口\tにしぐち\t서쪽 출구\n声\t소리 성\tセイ、ショウ\tこえ、こわ\t音声\tおんせい\t음성\n星\t별 성\tセイ、ショウ\tほし\t流れ星\tながれぼし\t별똥별\n晴\t갤 청\tセイ\tは(れる)、は(らす)\t晴天\tせいてん\t맑은 하늘\n切\t끊을 절\tセツ、サイ\tき(る)、き(れる)\t大切\tたいせつ\t소중함\n雪\t눈 설\tセツ\tゆき\t大雪\tおおゆき\t폭설\n船\t배 선\tセン\tふね、ふな\t風船\tふうせん\t풍선\n線\t줄 선\tセン\t\t線路\tせんろ\t선로\n前\t앞 전\tゼン\tまえ\t午前\tごぜん\t오전\n組\t짤 조\tソ\tく(む)、くみ\t番組\tばんぐみ\t방송 프로그램\n走\t달릴 주\tソウ\tはし(る)\t競走\tきょうそう\t달리기 경주\n多\t많을 다\tタ\tおお(い)\t多数\tたすう\t다수\n太\t클 태\tタイ、タ\tふと(い)、ふと(る)\t太陽\tたいよう\t태양\n体\t몸 체\tタイ、テイ\tからだ\t体育\tたいいく\t체육\n台\t대 대\tダイ、タイ\t\t台風\tたいふう\t태풍\n地\t땅 지\tチ、ジ\t\t地図\tちず\t지도\n池\t못 지\tチ\tいけ\t電池\tでんち\t전지\n知\t알 지\tチ\tし(る)\t知人\tちじん\t지인\n茶\t차 다\tチャ、サ\t\tお茶\tおちゃ\t차\n昼\t낮 주\tチュウ\tひる\t昼食\tちゅうしょく\t점심 식사\n長\t길 장\tチョウ\tなが(い)\t校長\tこうちょう\t교장\n鳥\t새 조\tチョウ\tとり\t小鳥\tことり\t작은 새\n朝\t아침 조\tチョウ\tあさ\t朝食\tちょうしょく\t아침 식사\n直\t곧을 직\tチョク、ジキ\tただ(ちに)、なお(す)、なお(る)\t正直\tしょうじき\t정직\n通\t통할 통\tツウ、ツ\tとお(る)、とお(す)、かよ(う)\t交通\tこうつう\t교통\n弟\t아우 제\tテイ、ダイ、デ\tおとうと\t兄弟\tきょうだい\t형제\n店\t가게 점\tテン\tみせ\t書店\tしょてん\t서점\n点\t점 점\tテン\t\t点数\tてんすう\t점수\n電\t번개 전\tデン\t\t電車\tでんしゃ\t전철\n刀\t칼 도\tトウ\tかたな\t日本刀\tにほんとう\t일본도\n冬\t겨울 동\tトウ\tふゆ\t冬休み\tふゆやすみ\t겨울 방학\n当\t마땅 당\tトウ\tあ(たる)、あ(てる)\t本当\tほんとう\t정말\n東\t동녘 동\tトウ\tひがし\t東京\tとうきょう\t도쿄\n答\t대답 답\tトウ\tこた(える)、こた(え)\t答案\tとうあん\t답안\n頭\t머리 두\tトウ、ズ、ト\tあたま、かしら\t先頭\tせんとう\t선두\n同\t한가지 동\tドウ\tおな(じ)\t同時\tどうじ\t동시\n道\t길 도\tドウ、トウ\tみち\t水道\tすいどう\t수도\n読\t읽을 독\tドク、トク、トウ\tよ(む)\t読書\tどくしょ\t독서\n内\t안 내\tナイ、ダイ\tうち\t案内\tあんない\t안내\n南\t남녘 남\tナン、ナ\tみなみ\t南口\tみなみぐち\t남쪽 출구\n肉\t고기 육\tニク\t\t牛肉\tぎゅうにく\t소고기\n馬\t말 마\tバ\tうま、ま\t馬車\tばしゃ\t마차\n売\t팔 매\tバイ\tう(る)、う(れる)\t売店\tばいてん\t매점\n買\t살 매\tバイ\tか(う)\t買い物\tかいもの\t쇼핑\n麦\t보리 맥\tバク\tむぎ\t小麦\tこむぎ\t밀\n半\t반 반\tハン\tなか(ば)\t半分\tはんぶん\t절반\n番\t차례 번\tバン\t\t一番\tいちばん\t제일, 1번\n父\t아버지 부\tフ\tちち\t父母\tふぼ\t부모\n風\t바람 풍\tフウ、フ\tかぜ、かざ\t台風\tたいふう\t태풍\n分\t나눌 분\tブン、フン、ブ\tわ(ける)、わ(かれる)、わ(かる)、わ(かつ)\t半分\tはんぶん\t절반\n聞\t들을 문\tブン、モン\tき(く)、き(こえる)\t新聞\tしんぶん\t신문\n米\t쌀 미\tベイ、マイ\tこめ\t新米\tしんまい\t햅쌀\n歩\t걸음 보\tホ、ブ、フ\tある(く)、あゆ(む)\t散歩\tさんぽ\t산책\n母\t어머니 모\tボ\tはは\t母国\tぼこく\t모국\n方\t모 방\tホウ\tかた\t方角\tほうがく\t방향\n北\t북녘 북\tホク\tきた\t北風\tきたかぜ\t북풍\n毎\t매양 매\tマイ\t\t毎日\tまいにち\t매일\n妹\t누이 매\tマイ\tいもうと\t姉妹\tしまい\t자매\n万\t일만 만\tマン、バン\t\t一万円\tいちまんえん\t만 엔\n明\t밝을 명\tメイ、ミョウ\tあ(かり)、あか(るい)、あか(るむ)、あか(らむ)、あき(らか)、あ(ける)、あ(く)、あ(くる)、あ(かす)\t明日\tあした\t내일\n鳴\t울 명\tメイ\tな(く)、な(る)、な(らす)\t悲鳴\tひめい\t비명\n毛\t털 모\tモウ\tけ\t毛糸\tけいと\t털실\n門\t문 문\tモン\tかど\t校門\tこうもん\t교문\n夜\t밤 야\tヤ\tよ、よる\t今夜\tこんや\t오늘 밤\n野\t들 야\tヤ\tの\t野菜\tやさい\t채소\n友\t벗 우\tユウ\tとも\t友人\tゆうじん\t친구\n用\t쓸 용\tヨウ\tもち(いる)\t用事\tようじ\t볼일\n曜\t빛날 요\tヨウ\t\t日曜日\tにちようび\t일요일\n来\t올 래\tライ\tく(る)、きた(る)、きた(す)\t来年\tらいねん\t내년\n里\t마을 리\tリ\tさと\t里山\tさとやま\t마을 근처의 산\n理\t다스릴 리\tリ\t\t料理\tりょうり\t요리\n話\t말씀 화\tワ\tはな(す)、はなし\t電話\tでんわ\t전화","3":"悪\t악할 악\tアク、オ\tわる(い)\t悪口\tわるぐち\t욕, 험담\n安\t편안 안\tアン\tやす(い)\t安心\tあんしん\t안심\n暗\t어두울 암\tアン\tくら(い)\t暗記\tあんき\t암기\n医\t의원 의\tイ\t\t医者\tいしゃ\t의사\n委\t맡길 위\tイ\tゆだ(ねる)\t委員\tいいん\t위원\n意\t뜻 의\tイ\t\t意味\tいみ\t의미\n育\t기를 육\tイク\tそだ(つ)、そだ(てる)、はぐく(む)\t教育\tきょういく\t교육\n員\t인원 원\tイン\t\t会員\tかいいん\t회원\n院\t집 원\tイン\t\t病院\tびょういん\t병원\n飲\t마실 음\tイン\tの(む)\t飲み物\tのみもの\t음료\n運\t옮길 운\tウン\tはこ(ぶ)\t運動\tうんどう\t운동\n泳\t헤엄칠 영\tエイ\tおよ(ぐ)\t水泳\tすいえい\t수영\n駅\t역 역\tエキ\t\t駅長\tえきちょう\t역장\n央\t가운데 앙\tオウ\t\t中央\tちゅうおう\t중앙\n横\t가로 횡\tオウ\tよこ\t横断\tおうだん\t횡단\n屋\t집 옥\tオク\tや\t屋上\tおくじょう\t옥상\n温\t따뜻할 온\tオン\tあたた(か)、あたた(かい)、あたた(まる)、あたた(める)\t気温\tきおん\t기온\n化\t될 화\tカ、ケ\tば(ける)、ば(かす)\t文化\tぶんか\t문화\n荷\t멜 하\tカ\tに\t荷物\tにもつ\t짐\n界\t지경 계\tカイ\t\t世界\tせかい\t세계\n開\t열 개\tカイ\tひら(く)、ひら(ける)、あ(く)、あ(ける)\t開店\tかいてん\t개점\n階\t섬돌 계\tカイ\t\t二階\tにかい\t2층\n寒\t찰 한\tカン\tさむ(い)\t寒気\tさむけ\t오한\n感\t느낄 감\tカン\t\t感想\tかんそう\t감상\n漢\t한수 한\tカン\t\t漢字\tかんじ\t한자\n館\t집 관\tカン\tやかた\t図書館\tとしょかん\t도서관\n岸\t언덕 안\tガン\tきし\t海岸\tかいがん\t해안\n起\t일어날 기\tキ\tお(きる)、お(こる)、お(こす)\t起立\tきりつ\t기립\n期\t기약할 기\tキ、ゴ\t\t学期\tがっき\t학기\n客\t손 객\tキャク、カク\t\t客室\tきゃくしつ\t객실\n究\t연구할 구\tキュウ\tきわ(める)\t研究\tけんきゅう\t연구\n急\t급할 급\tキュウ\tいそ(ぐ)\t急行\tきゅうこう\t급행\n級\t등급 급\tキュウ\t\t学級\tがっきゅう\t학급\n宮\t집 궁\tキュウ、グウ、ク\tみや\t宮殿\tきゅうでん\t궁전\n球\t공 구\tキュウ\tたま\t地球\tちきゅう\t지구\n去\t갈 거\tキョ、コ\tさ(る)\t去年\tきょねん\t작년\n橋\t다리 교\tキョウ\tはし\t鉄橋\tてっきょう\t철교\n業\t업 업\tギョウ、ゴウ\tわざ\t授業\tじゅぎょう\t수업\n曲\t굽을 곡\tキョク\tま(がる)、ま(げる)\t作曲\tさっきょく\t작곡\n局\t판 국\tキョク\t\t薬局\tやっきょく\t약국\n銀\t은 은\tギン\t\t銀行\tぎんこう\t은행\n区\t구분할 구\tク\t\t区別\tくべつ\t구별\n苦\t쓸 고\tク\tくる(しい)、くる(しむ)、くる(しめる)、にが(い)、にが(る)\t苦労\tくろう\t고생\n具\t갖출 구\tグ\t\t道具\tどうぐ\t도구\n君\t임금 군\tクン\tきみ\t君主\tくんしゅ\t군주\n係\t맬 계\tケイ\tかか(る)、かかり\t関係\tかんけい\t관계\n軽\t가벼울 경\tケイ\tかる(い)、かろ(やか)\t軽食\tけいしょく\t가벼운 식사\n血\t피 혈\tケツ\tち\t血液\tけつえき\t혈액\n決\t결단할 결\tケツ\tき(める)、き(まる)\t決心\tけっしん\t결심\n研\t갈 연\tケン\tと(ぐ)\t研修\tけんしゅう\t연수\n県\t고을 현\tケン\t\t県立\tけんりつ\t현립\n庫\t곳집 고\tコ、ク\t\t車庫\tしゃこ\t차고\n湖\t호수 호\tコ\tみずうみ\t湖水\tこすい\t호수\n向\t향할 향\tコウ\tむ(く)、む(ける)、む(かう)、む(こう)\t方向\tほうこう\t방향\n幸\t다행 행\tコウ\tさいわ(い)、さち、しあわ(せ)\t幸福\tこうふく\t행복\n港\t항구 항\tコウ\tみなと\t空港\tくうこう\t공항\n号\t이름 호\tゴウ\t\t番号\tばんごう\t번호\n根\t뿌리 근\tコン\tね\t根気\tこんき\t끈기\n祭\t제사 제\tサイ\tまつ(る)、まつ(り)\t祭日\tさいじつ\t축제일\n皿\t그릇 명\t\tさら\t小皿\tこざら\t작은 접시\n仕\t섬길 사\tシ、ジ\tつか(える)\t仕事\tしごと\t일\n死\t죽을 사\tシ\tし(ぬ)\t死亡\tしぼう\t사망\n使\t부릴 사\tシ\tつか(う)\t使用\tしよう\t사용\n始\t비로소 시\tシ\tはじ(める)、はじ(まる)\t始発\tしはつ\t첫차\n指\t가리킬 지\tシ\tゆび、さ(す)\t指先\tゆびさき\t손끝\n歯\t이 치\tシ\tは\t歯科\tしか\t치과\n詩\t시 시\tシ\t\t詩人\tしじん\t시인\n次\t버금 차\tジ、シ\tつ(ぐ)、つぎ\t目次\tもくじ\t목차\n事\t일 사\tジ、ズ\tこと\t火事\tかじ\t화재\n持\t가질 지\tジ\tも(つ)\t気持ち\tきもち\t기분\n式\t법 식\tシキ\t\t式場\tしきじょう\t식장\n実\t열매 실\tジツ\tみ、みの(る)\t実力\tじつりょく\t실력\n写\t베낄 사\tシャ\tうつ(す)、うつ(る)\t写真\tしゃしん\t사진\n者\t놈 자\tシャ\tもの\t学者\tがくしゃ\t학자\n主\t주인 주\tシュ、ス\tぬし、おも\t主人\tしゅじん\t주인\n守\t지킬 수\tシュ、ス\tまも(る)、も(り)\t守備\tしゅび\t수비\n取\t가질 취\tシュ\tと(る)\t取材\tしゅざい\t취재\n酒\t술 주\tシュ\tさけ、さか\t日本酒\tにほんしゅ\t일본 술\n受\t받을 수\tジュ\tう(ける)、う(かる)\t受信\tじゅしん\t수신\n州\t고을 주\tシュウ\tす\t本州\tほんしゅう\t혼슈(일본 본섬)\n拾\t주울 습\tシュウ、ジュウ\tひろ(う)\t拾得\tしゅうとく\t습득\n終\t마칠 종\tシュウ\tお(わる)、お(える)\t終点\tしゅうてん\t종점\n習\t익힐 습\tシュウ\tなら(う)\t練習\tれんしゅう\t연습\n集\t모을 집\tシュウ\tあつ(まる)、あつ(める)、つど(う)\t集合\tしゅうごう\t집합\n住\t살 주\tジュウ\tす(む)、す(まう)\t住所\tじゅうしょ\t주소\n重\t무거울 중\tジュウ、チョウ\tえ、おも(い)、かさ(ねる)、かさ(なる)\t体重\tたいじゅう\t체중\n宿\t잘 숙\tシュク\tやど、やど(る)、やど(す)\t宿題\tしゅくだい\t숙제\n所\t바 소\tショ\tところ\t場所\tばしょ\t장소\n暑\t더울 서\tショ\tあつ(い)\t残暑\tざんしょ\t늦더위\n助\t도울 조\tジョ\tたす(ける)、たす(かる)、すけ\t助手\tじょしゅ\t조수\n昭\t밝을 소\tショウ\t\t昭和\tしょうわ\t쇼와(연호)\n消\t사라질 소\tショウ\tき(える)、け(す)\t消火\tしょうか\t소화(불을 끔)\n商\t장사 상\tショウ\tあきな(う)\t商店\tしょうてん\t상점\n章\t글 장\tショウ\t\t文章\tぶんしょう\t문장\n勝\t이길 승\tショウ\tか(つ)、まさ(る)\t勝利\tしょうり\t승리\n乗\t탈 승\tジョウ\tの(る)、の(せる)\t乗車\tじょうしゃ\t승차\n植\t심을 식\tショク\tう(える)、う(わる)\t植物\tしょくぶつ\t식물\n申\t납 신\tシン\tもう(す)\t申告\tしんこく\t신고\n身\t몸 신\tシン\tみ\t身長\tしんちょう\t키, 신장\n神\t귀신 신\tシン、ジン\tかみ、かん、こう\t神社\tじんじゃ\t신사\n真\t참 진\tシン\tま\t真心\tまごころ\t진심\n深\t깊을 심\tシン\tふか(い)、ふか(まる)、ふか(める)\t深海\tしんかい\t심해\n進\t나아갈 진\tシン\tすす(む)、すす(める)\t前進\tぜんしん\t전진\n世\t인간 세\tセイ、セ\tよ\t世話\tせわ\t돌봄\n整\t가지런할 정\tセイ\tととの(える)、ととの(う)\t整理\tせいり\t정리\n昔\t예 석\tセキ、シャク\tむかし\t昔話\tむかしばなし\t옛날이야기\n全\t온전 전\tゼン\tまった(く)、すべ(て)\t全部\tぜんぶ\t전부\n相\t서로 상\tソウ、ショウ\tあい\t相手\tあいて\t상대\n送\t보낼 송\tソウ\tおく(る)\t放送\tほうそう\t방송\n想\t생각 상\tソウ、ソ\t\t理想\tりそう\t이상\n息\t쉴 식\tソク\tいき\t休息\tきゅうそく\t휴식\n速\t빠를 속\tソク\tはや(い)、はや(める)、はや(まる)、すみ(やか)\t速度\tそくど\t속도\n族\t겨레 족\tゾク\t\t家族\tかぞく\t가족\n他\t다를 타\tタ\tほか\t他人\tたにん\t타인\n打\t칠 타\tダ\tう(つ)\t打者\tだしゃ\t타자\n対\t대할 대\tタイ、ツイ\t\t反対\tはんたい\t반대\n待\t기다릴 대\tタイ\tま(つ)\t期待\tきたい\t기대\n代\t대신할 대\tダイ、タイ\tか(わる)、か(える)、よ、しろ\t時代\tじだい\t시대\n第\t차례 제\tダイ\t\t第一\tだいいち\t제일, 첫째\n題\t제목 제\tダイ\t\t問題\tもんだい\t문제\n炭\t숯 탄\tタン\tすみ\t石炭\tせきたん\t석탄\n短\t짧을 단\tタン\tみじか(い)\t短所\tたんしょ\t단점\n談\t말씀 담\tダン\t\t相談\tそうだん\t상담\n着\t붙을 착\tチャク、ジャク\tき(る)、き(せる)、つ(く)、つ(ける)\t着物\tきもの\t기모노\n注\t부을 주\tチュウ\tそそ(ぐ)\t注意\tちゅうい\t주의\n柱\t기둥 주\tチュウ\tはしら\t電柱\tでんちゅう\t전봇대\n丁\t고무래 정\tチョウ、テイ\t\t丁目\tちょうめ\t~가(주소 구획)\n帳\t휘장 장\tチョウ\t\t手帳\tてちょう\t수첩\n調\t고를 조\tチョウ\tしら(べる)、ととの(う)、ととの(える)\t調査\tちょうさ\t조사\n追\t쫓을 추\tツイ\tお(う)\t追加\tついか\t추가\n定\t정할 정\tテイ、ジョウ\tさだ(める)、さだ(まる)、さだ(か)\t予定\tよてい\t예정\n庭\t뜰 정\tテイ\tにわ\t家庭\tかてい\t가정\n笛\t피리 적\tテキ\tふえ\t汽笛\tきてき\t기적(증기 경적)\n鉄\t쇠 철\tテツ\t\t地下鉄\tちかてつ\t지하철\n転\t구를 전\tテン\tころ(がる)、ころ(げる)、ころ(がす)、ころ(ぶ)\t運転\tうんてん\t운전\n都\t도읍 도\tト、ツ\tみやこ\t都会\tとかい\t도회, 도시\n度\t법도 도\tド、ト、タク\tたび\t今度\tこんど\t이번\n投\t던질 투\tトウ\tな(げる)\t投手\tとうしゅ\t투수\n豆\t콩 두\tトウ、ズ\tまめ\t大豆\tだいず\t대두, 콩\n島\t섬 도\tトウ\tしま\t半島\tはんとう\t반도\n湯\t끓을 탕\tトウ\tゆ\t銭湯\tせんとう\t대중목욕탕\n登\t오를 등\tトウ、ト\tのぼ(る)\t登山\tとざん\t등산\n等\t무리 등\tトウ\tひと(しい)\t平等\tびょうどう\t평등\n動\t움직일 동\tドウ\tうご(く)、うご(かす)\t自動車\tじどうしゃ\t자동차\n童\t아이 동\tドウ\tわらべ\t童話\tどうわ\t동화\n農\t농사 농\tノウ\t\t農業\tのうぎょう\t농업\n波\t물결 파\tハ\tなみ\t電波\tでんぱ\t전파\n配\t나눌 배\tハイ\tくば(る)\t心配\tしんぱい\t걱정\n倍\t곱 배\tバイ\t\t二倍\tにばい\t두 배\n箱\t상자 상\t\tはこ\t本箱\tほんばこ\t책장\n畑\t화전 전\t\tはた、はたけ\t田畑\tたはた\t논밭\n発\t필 발\tハツ、ホツ\t\t出発\tしゅっぱつ\t출발\n反\t돌이킬 반\tハン、ホン、タン\tそ(る)、そ(らす)\t反省\tはんせい\t반성\n坂\t언덕 판\tハン\tさか\t坂道\tさかみち\t비탈길\n板\t널 판\tハン、バン\tいた\t黒板\tこくばん\t칠판\n皮\t가죽 피\tヒ\tかわ\t毛皮\tけがわ\t모피\n悲\t슬플 비\tヒ\tかな(しい)、かな(しむ)\t悲鳴\tひめい\t비명\n美\t아름다울 미\tビ\tうつく(しい)\t美術\tびじゅつ\t미술\n鼻\t코 비\tビ\tはな\t鼻血\tはなぢ\t코피\n筆\t붓 필\tヒツ\tふで\t筆者\tひっしゃ\t필자\n氷\t얼음 빙\tヒョウ\tこおり、ひ\t氷山\tひょうざん\t빙산\n表\t겉 표\tヒョウ\tおもて、あらわ(す)、あらわ(れる)\t発表\tはっぴょう\t발표\n秒\t분초 초\tビョウ\t\t秒速\tびょうそく\t초속\n病\t병 병\tビョウ、ヘイ\tや(む)、やまい\t病気\tびょうき\t병\n品\t물건 품\tヒン\tしな\t作品\tさくひん\t작품\n負\t질 부\tフ\tま(ける)、ま(かす)、お(う)\t勝負\tしょうぶ\t승부\n部\t떼 부\tブ\t\t部屋\tへや\t방\n服\t옷 복\tフク\t\t洋服\tようふく\t양복\n福\t복 복\tフク\t\t福引き\tふくびき\t제비뽑기\n物\t물건 물\tブツ、モツ\tもの\t動物\tどうぶつ\t동물\n平\t평평할 평\tヘイ、ビョウ\tたい(ら)、ひら\t平和\tへいわ\t평화\n返\t돌이킬 반\tヘン\tかえ(す)、かえ(る)\t返事\tへんじ\t대답, 답장\n勉\t힘쓸 면\tベン\t\t勉強\tべんきょう\t공부\n放\t놓을 방\tホウ\tはな(す)、はな(つ)、はな(れる)、ほう(る)\t放課後\tほうかご\t방과 후\n味\t맛 미\tミ\tあじ、あじ(わう)\t味方\tみかた\t자기편, 아군\n命\t목숨 명\tメイ、ミョウ\tいのち\t生命\tせいめい\t생명\n面\t낯 면\tメン\tおも、おもて、つら\t画面\tがめん\t화면\n問\t물을 문\tモン\tと(う)、と(い)、とん\t質問\tしつもん\t질문\n役\t부릴 역\tヤク、エキ\t\t役者\tやくしゃ\t배우\n薬\t약 약\tヤク\tくすり\t薬草\tやくそう\t약초\n由\t말미암을 유\tユ、ユウ、ユイ\tよし\t自由\tじゆう\t자유\n油\t기름 유\tユ\tあぶら\t石油\tせきゆ\t석유\n有\t있을 유\tユウ、ウ\tあ(る)\t有名\tゆうめい\t유명\n遊\t놀 유\tユウ、ユ\tあそ(ぶ)\t遊園地\tゆうえんち\t놀이공원\n予\t미리 예\tヨ\t\t予習\tよしゅう\t예습\n羊\t양 양\tヨウ\tひつじ\t羊毛\tようもう\t양모\n洋\t큰바다 양\tヨウ\t\t太平洋\tたいへいよう\t태평양\n葉\t잎 엽\tヨウ\tは\t言葉\tことば\t말, 언어\n陽\t볕 양\tヨウ\t\t太陽\tたいよう\t태양\n様\t모양 양\tヨウ\tさま\t様子\tようす\t모습, 상태\n落\t떨어질 락\tラク\tお(ちる)、お(とす)\t落下\tらっか\t낙하\n流\t흐를 류\tリュウ、ル\tなが(れる)、なが(す)\t流行\tりゅうこう\t유행\n旅\t나그네 려\tリョ\tたび\t旅行\tりょこう\t여행\n両\t두 량\tリョウ\t\t両親\tりょうしん\t부모님\n緑\t푸를 록\tリョク、ロク\tみどり\t緑茶\tりょくちゃ\t녹차\n礼\t예도 례\tレイ、ライ\t\t失礼\tしつれい\t실례\n列\t벌일 렬\tレツ\t\t行列\tぎょうれつ\t행렬\n練\t익힐 련\tレン\tね(る)\t訓練\tくんれん\t훈련\n路\t길 로\tロ\tじ\t道路\tどうろ\t도로\n和\t화할 화\tワ、オ\tやわ(らぐ)、やわ(らげる)、なご(む)、なご(やか)\t和食\tわしょく\t일식, 일본 요리","4":"愛\t사랑 애\tアイ\t\t愛情\tあいじょう\t애정\n案\t책상 안\tアン\t\t案内\tあんない\t안내\n以\t써 이\tイ\t\t以上\tいじょう\t이상\n衣\t옷 의\tイ\tころも\t衣服\tいふく\t의복\n位\t자리 위\tイ\tくらい\t位置\tいち\t위치\n茨\t가시나무 자\t\tいばら\t茨城県\tいばらきけん\t이바라키현\n印\t도장 인\tイン\tしるし\t目印\tめじるし\t표시, 표지\n英\t꽃부리 영\tエイ\t\t英語\tえいご\t영어\n栄\t영화 영\tエイ\tさか(える)、は(え)、は(える)\t栄光\tえいこう\t영광\n媛\t미인 원\tエン\t\t愛媛県\tえひめけん\t에히메현\n塩\t소금 염\tエン\tしお\t食塩\tしょくえん\t식염\n岡\t산등성이 강\t\tおか\t静岡県\tしずおかけん\t시즈오카현\n億\t억 억\tオク\t\t一億\tいちおく\t1억\n加\t더할 가\tカ\tくわ(える)、くわ(わる)\t参加\tさんか\t참가\n果\t실과 과\tカ\tは(たす)、は(てる)、は(て)\t結果\tけっか\t결과\n貨\t재물 화\tカ\t\t貨物\tかもつ\t화물\n課\t공부할 과\tカ\t\t課題\tかだい\t과제\n芽\t싹 아\tガ\tめ\t発芽\tはつが\t발아\n賀\t하례할 하\tガ\t\t年賀状\tねんがじょう\t연하장\n改\t고칠 개\tカイ\tあらた(める)、あらた(まる)\t改正\tかいせい\t개정\n械\t기계 계\tカイ\t\t機械\tきかい\t기계\n害\t해할 해\tガイ\t\t被害\tひがい\t피해\n街\t거리 가\tガイ、カイ\tまち\t商店街\tしょうてんがい\t상점가\n各\t각각 각\tカク\tおのおの\t各地\tかくち\t각지\n覚\t깨달을 각\tカク\tおぼ(える)、さ(ます)、さ(める)\t感覚\tかんかく\t감각\n潟\t개펄 석\t\tかた\t新潟県\tにいがたけん\t니가타현\n完\t완전할 완\tカン\t\t完成\tかんせい\t완성\n官\t벼슬 관\tカン\t\t警官\tけいかん\t경찰관\n管\t대롱 관\tカン\tくだ\t水道管\tすいどうかん\t수도관\n関\t관계할 관\tカン\tせき、かか(わる)\t関係\tかんけい\t관계\n観\t볼 관\tカン\t\t観光\tかんこう\t관광\n願\t원할 원\tガン\tねが(う)\t願書\tがんしょ\t원서\n岐\t갈림길 기\tキ\t\t岐路\tきろ\t갈림길\n希\t바랄 희\tキ\t\t希望\tきぼう\t희망\n季\t계절 계\tキ\t\t季節\tきせつ\t계절\n旗\t기 기\tキ\tはた\t国旗\tこっき\t국기\n器\t그릇 기\tキ\tうつわ\t楽器\tがっき\t악기\n機\t틀 기\tキ\tはた\t機会\tきかい\t기회\n議\t의논할 의\tギ\t\t会議\tかいぎ\t회의\n求\t구할 구\tキュウ\tもと(める)\t要求\tようきゅう\t요구\n泣\t울 읍\tキュウ\tな(く)\t泣き声\tなきごえ\t울음소리\n給\t줄 급\tキュウ\t\t給食\tきゅうしょく\t급식\n挙\t들 거\tキョ\tあ(げる)、あ(がる)\t選挙\tせんきょ\t선거\n漁\t고기 잡을 어\tギョ、リョウ\t\t漁業\tぎょぎょう\t어업\n共\t한가지 공\tキョウ\tとも\t共通\tきょうつう\t공통\n協\t화할 협\tキョウ\t\t協力\tきょうりょく\t협력\n鏡\t거울 경\tキョウ\tかがみ\t望遠鏡\tぼうえんきょう\t망원경\n競\t다툴 경\tキョウ、ケイ\tきそ(う)、せ(る)\t競走\tきょうそう\t달리기 경주\n極\t다할 극\tキョク、ゴク\tきわ(める)、きわ(まる)、きわ(み)\t北極\tほっきょく\t북극\n熊\t곰 웅\t\tくま\t熊本県\tくまもとけん\t구마모토현\n訓\t가르칠 훈\tクン\t\t訓練\tくんれん\t훈련\n軍\t군사 군\tグン\t\t軍隊\tぐんたい\t군대\n郡\t고을 군\tグン\t\t郡部\tぐんぶ\t군 지역\n群\t무리 군\tグン\tむ(れる)、む(れ)、むら\t群馬県\tぐんまけん\t군마현\n径\t지름길 경\tケイ\t\t直径\tちょっけい\t지름\n景\t볕 경\tケイ\t\t風景\tふうけい\t풍경\n芸\t재주 예\tゲイ\t\t芸術\tげいじゅつ\t예술\n欠\t이지러질 결\tケツ\tか(ける)、か(く)\t欠席\tけっせき\t결석\n結\t맺을 결\tケツ\tむす(ぶ)、ゆ(う)、ゆ(わえる)\t結論\tけつろん\t결론\n建\t세울 건\tケン、コン\tた(てる)、た(つ)\t建物\tたてもの\t건물\n健\t굳셀 건\tケン\tすこ(やか)\t健康\tけんこう\t건강\n験\t시험 험\tケン、ゲン\t\t試験\tしけん\t시험\n固\t굳을 고\tコ\tかた(める)、かた(まる)、かた(い)\t固体\tこたい\t고체\n功\t공 공\tコウ、ク\t\t成功\tせいこう\t성공\n好\t좋을 호\tコウ\tこの(む)、す(く)\t好物\tこうぶつ\t좋아하는 음식\n香\t향기 향\tコウ、キョウ\tか、かお(り)、かお(る)\t香川県\tかがわけん\t가가와현\n候\t기후 후\tコウ\tそうろう\t天候\tてんこう\t날씨\n康\t편안 강\tコウ\t\t健康\tけんこう\t건강\n佐\t도울 좌\tサ\t\t佐賀県\tさがけん\t사가현\n差\t다를 차\tサ\tさ(す)\t差別\tさべつ\t차별\n菜\t나물 채\tサイ\tな\t野菜\tやさい\t채소\n最\t가장 최\tサイ\tもっと(も)\t最初\tさいしょ\t최초\n埼\t갑 기\t\tさい\t埼玉県\tさいたまけん\t사이타마현\n材\t재목 재\tザイ\t\t材料\tざいりょう\t재료\n崎\t험할 기\t\tさき\t長崎県\tながさきけん\t나가사키현\n昨\t어제 작\tサク\t\t昨年\tさくねん\t작년\n札\t편지 찰\tサツ\tふだ\t名札\tなふだ\t이름표\n刷\t인쇄할 쇄\tサツ\tす(る)\t印刷\tいんさつ\t인쇄\n察\t살필 찰\tサツ\t\t観察\tかんさつ\t관찰\n参\t참여할 참\tサン\tまい(る)\t参加\tさんか\t참가\n産\t낳을 산\tサン\tう(む)、う(まれる)、うぶ\t生産\tせいさん\t생산\n散\t흩을 산\tサン\tち(る)、ち(らす)、ち(らかす)、ち(らかる)\t散歩\tさんぽ\t산책\n残\t남을 잔\tザン\tのこ(る)、のこ(す)\t残念\tざんねん\t유감, 아쉬움\n氏\t성씨 씨\tシ\tうじ\t氏名\tしめい\t성명\n司\t맡을 사\tシ\t\t司会\tしかい\t사회(진행)\n試\t시험 시\tシ\tこころ(みる)、ため(す)\t試合\tしあい\t시합\n児\t아이 아\tジ、ニ\t\t児童\tじどう\t아동\n治\t다스릴 치\tジ、チ\tおさ(める)、おさ(まる)、なお(る)、なお(す)\t政治\tせいじ\t정치\n滋\t불을 자\tジ\t\t滋賀県\tしがけん\t시가현\n辞\t말씀 사\tジ\tや(める)\t辞書\tじしょ\t사전\n鹿\t사슴 록\t\tしか、か\t鹿児島県\tかごしまけん\t가고시마현\n失\t잃을 실\tシツ\tうしな(う)\t失敗\tしっぱい\t실패\n借\t빌릴 차\tシャク\tか(りる)\t借金\tしゃっきん\t빚\n種\t씨 종\tシュ\tたね\t種類\tしゅるい\t종류\n周\t두루 주\tシュウ\tまわ(り)\t周辺\tしゅうへん\t주변\n祝\t빌 축\tシュク、シュウ\tいわ(う)\t祝日\tしゅくじつ\t경축일, 공휴일\n順\t순할 순\tジュン\t\t順番\tじゅんばん\t순번, 차례\n初\t처음 초\tショ\tはじ(め)、はじ(めて)、はつ、うい、そ(める)\t初日\tしょにち\t첫날\n松\t소나무 송\tショウ\tまつ\t松林\tまつばやし\t솔숲\n笑\t웃음 소\tショウ\tわら(う)、え(む)\t笑顔\tえがお\t웃는 얼굴\n唱\t부를 창\tショウ\tとな(える)\t合唱\tがっしょう\t합창\n焼\t사를 소\tショウ\tや(く)、や(ける)\t夕焼け\tゆうやけ\t저녁노을\n照\t비칠 조\tショウ\tて(る)、て(らす)、て(れる)\t照明\tしょうめい\t조명\n城\t재 성\tジョウ\tしろ\t城下町\tじょうかまち\t성 아래 마을\n縄\t노끈 승\tジョウ\tなわ\t沖縄県\tおきなわけん\t오키나와현\n臣\t신하 신\tシン、ジン\t\t大臣\tだいじん\t장관\n信\t믿을 신\tシン\t\t信号\tしんごう\t신호\n井\t우물 정\tセイ、ショウ\tい\t井戸\tいど\t우물\n成\t이룰 성\tセイ、ジョウ\tな(る)、な(す)\t成長\tせいちょう\t성장\n省\t살필 성\tセイ、ショウ\tかえり(みる)、はぶ(く)\t反省\tはんせい\t반성\n清\t맑을 청\tセイ、ショウ\tきよ(い)、きよ(まる)、きよ(める)\t清潔\tせいけつ\t청결\n静\t고요할 정\tセイ、ジョウ\tしず、しず(か)、しず(まる)、しず(める)\t安静\tあんせい\t안정\n席\t자리 석\tセキ\t\t出席\tしゅっせき\t출석\n積\t쌓을 적\tセキ\tつ(む)、つ(もる)\t面積\tめんせき\t면적\n折\t꺾을 절\tセツ\tお(る)、おり、お(れる)\t骨折\tこっせつ\t골절\n節\t마디 절\tセツ、セチ\tふし\t節約\tせつやく\t절약\n説\t말씀 설\tセツ、ゼイ\tと(く)\t小説\tしょうせつ\t소설\n浅\t얕을 천\tセン\tあさ(い)\t浅瀬\tあさせ\t여울, 얕은 곳\n戦\t싸움 전\tセン\tいくさ、たたか(う)\t戦争\tせんそう\t전쟁\n選\t가릴 선\tセン\tえら(ぶ)\t選手\tせんしゅ\t선수\n然\t그럴 연\tゼン、ネン\t\t自然\tしぜん\t자연\n争\t다툴 쟁\tソウ\tあらそ(う)\t競争\tきょうそう\t경쟁\n倉\t곳집 창\tソウ\tくら\t倉庫\tそうこ\t창고\n巣\t새집 소\tソウ\tす\t巣箱\tすばこ\t새집(둥지 상자)\n束\t묶을 속\tソク\tたば\t約束\tやくそく\t약속\n側\t곁 측\tソク\tがわ\t側面\tそくめん\t측면\n続\t이을 속\tゾク\tつづ(く)、つづ(ける)\t連続\tれんぞく\t연속\n卒\t마칠 졸\tソツ\t\t卒業\tそつぎょう\t졸업\n孫\t손자 손\tソン\tまご\t子孫\tしそん\t자손\n帯\t띠 대\tタイ\tお(びる)、おび\t包帯\tほうたい\t붕대\n隊\t무리 대\tタイ\t\t隊長\tたいちょう\t대장\n達\t통달할 달\tタツ\t\t友達\tともだち\t친구\n単\t홑 단\tタン\t\t簡単\tかんたん\t간단\n置\t둘 치\tチ\tお(く)\t物置\tものおき\t헛간, 창고\n仲\t버금 중\tチュウ\tなか\t仲間\tなかま\t동료, 친구\n沖\t화할 충\tチュウ\tおき\t沖合\tおきあい\t앞바다\n兆\t억조 조\tチョウ\tきざ(す)、きざ(し)\t一兆\tいっちょう\t1조\n低\t낮을 저\tテイ\tひく(い)、ひく(める)、ひく(まる)\t最低\tさいてい\t최저\n底\t밑 저\tテイ\tそこ\t海底\tかいてい\t해저\n的\t과녁 적\tテキ\tまと\t目的\tもくてき\t목적\n典\t법 전\tテン\t\t辞典\tじてん\t사전\n伝\t전할 전\tデン\tつた(わる)、つた(える)、つた(う)\t伝統\tでんとう\t전통\n徒\t무리 도\tト\t\t生徒\tせいと\t학생\n努\t힘쓸 노\tド\tつと(める)\t努力\tどりょく\t노력\n灯\t등 등\tトウ\tひ\t電灯\tでんとう\t전등\n働\t일할 동\tドウ\tはたら(く)\t労働\tろうどう\t노동\n特\t특별할 특\tトク\t\t特別\tとくべつ\t특별\n徳\t큰 덕\tトク\t\t道徳\tどうとく\t도덕\n栃\t상수리나무 회\t\tとち\t栃木県\tとちぎけん\t도치기현\n奈\t어찌 내\tナ\t\t奈良県\tならけん\t나라현\n梨\t배나무 리\t\tなし\t山梨県\tやまなしけん\t야마나시현\n熱\t더울 열\tネツ\tあつ(い)\t熱心\tねっしん\t열심\n念\t생각 념\tネン\t\t記念\tきねん\t기념\n敗\t패할 패\tハイ\tやぶ(れる)\t勝敗\tしょうはい\t승패\n梅\t매화 매\tバイ\tうめ\t梅干し\tうめぼし\t매실장아찌\n博\t넓을 박\tハク、バク\t\t博物館\tはくぶつかん\t박물관\n阪\t언덕 판\tハン\t\t大阪府\tおおさかふ\t오사카부\n飯\t밥 반\tハン\tめし\t夕飯\tゆうはん\t저녁밥\n飛\t날 비\tヒ\tと(ぶ)、と(ばす)\t飛行機\tひこうき\t비행기\n必\t반드시 필\tヒツ\tかなら(ず)\t必要\tひつよう\t필요\n票\t표 표\tヒョウ\t\t投票\tとうひょう\t투표\n標\t표할 표\tヒョウ\t\t目標\tもくひょう\t목표\n不\t아닐 불\tフ、ブ\t\t不安\tふあん\t불안\n夫\t지아비 부\tフ、フウ\tおっと\t夫婦\tふうふ\t부부\n付\t줄 부\tフ\tつ(ける)、つ(く)\t付近\tふきん\t부근\n府\t마을 부\tフ\t\t京都府\tきょうとふ\t교토부\n阜\t언덕 부\tフ\t\t岐阜県\tぎふけん\t기후현\n富\t부유할 부\tフ、フウ\tと(む)、とみ\t富士山\tふじさん\t후지산\n副\t버금 부\tフク\t\t副会長\tふくかいちょう\t부회장\n兵\t병사 병\tヘイ、ヒョウ\t\t兵士\tへいし\t병사\n別\t다를 별\tベツ\tわか(れる)\t特別\tとくべつ\t특별\n辺\t가 변\tヘン\tあた(り)、べ\t周辺\tしゅうへん\t주변\n変\t변할 변\tヘン\tか(わる)、か(える)\t変化\tへんか\t변화\n便\t편할 편\tベン、ビン\tたよ(り)\t便利\tべんり\t편리\n包\t쌀 포\tホウ\tつつ(む)\t包丁\tほうちょう\t부엌칼\n法\t법 법\tホウ、ハッ、ホッ\t\t方法\tほうほう\t방법\n望\t바랄 망\tボウ、モウ\tのぞ(む)\t希望\tきぼう\t희망\n牧\t칠 목\tボク\tまき\t牧場\tぼくじょう\t목장\n末\t끝 말\tマツ、バツ\tすえ\t週末\tしゅうまつ\t주말\n満\t찰 만\tマン\tみ(ちる)、み(たす)\t満足\tまんぞく\t만족\n未\t아닐 미\tミ\t\t未来\tみらい\t미래\n民\t백성 민\tミン\tたみ\t国民\tこくみん\t국민\n無\t없을 무\tム、ブ\tな(い)\t無理\tむり\t무리\n約\t맺을 약\tヤク\t\t予約\tよやく\t예약\n勇\t날랠 용\tユウ\tいさ(む)\t勇気\tゆうき\t용기\n要\t요긴할 요\tヨウ\tかなめ、い(る)\t重要\tじゅうよう\t중요\n養\t기를 양\tヨウ\tやしな(う)\t栄養\tえいよう\t영양\n浴\t목욕할 욕\tヨク\tあ(びる)、あ(びせる)\t入浴\tにゅうよく\t목욕\n利\t이로울 리\tリ\tき(く)\t便利\tべんり\t편리\n陸\t뭍 륙\tリク\t\t大陸\tたいりく\t대륙\n良\t어질 량\tリョウ\tよ(い)\t改良\tかいりょう\t개량\n料\t헤아릴 료\tリョウ\t\t料理\tりょうり\t요리\n量\t헤아릴 량\tリョウ\tはか(る)\t大量\tたいりょう\t대량\n輪\t바퀴 륜\tリン\tわ\t車輪\tしゃりん\t바퀴\n類\t무리 류\tルイ\t\t人類\tじんるい\t인류\n令\t하여금 령\tレイ\t\t命令\tめいれい\t명령\n冷\t찰 랭\tレイ\tつめ(たい)、ひ(える)、ひ(や)、ひ(やす)、ひ(やかす)、さ(める)、さ(ます)\t冷静\tれいせい\t냉정, 침착\n例\t법식 례\tレイ\tたと(える)\t例文\tれいぶん\t예문\n連\t이을 련\tレン\tつら(なる)、つら(ねる)、つ(れる)\t連続\tれんぞく\t연속\n老\t늙을 로\tロウ\tお(いる)、ふ(ける)\t老人\tろうじん\t노인\n労\t일할 로\tロウ\t\t苦労\tくろう\t고생\n録\t기록할 록\tロク\t\t記録\tきろく\t기록","5":"圧\t누를 압\tアツ\t\t圧力\tあつりょく\t압력\n囲\t에워쌀 위\tイ\tかこ(む)、かこ(う)\t周囲\tしゅうい\t주위\n移\t옮길 이\tイ\tうつ(る)、うつ(す)\t移動\tいどう\t이동\n因\t인할 인\tイン\tよ(る)\t原因\tげんいん\t원인\n永\t길 영\tエイ\tなが(い)\t永遠\tえいえん\t영원\n営\t경영할 영\tエイ\tいとな(む)\t経営\tけいえい\t경영\n衛\t지킬 위\tエイ\t\t衛星\tえいせい\t위성\n易\t바꿀 역\tエキ、イ\tやさ(しい)\t容易\tようい\t용이함\n益\t더할 익\tエキ、ヤク\t\t利益\tりえき\t이익\n液\t진 액\tエキ\t\t液体\tえきたい\t액체\n演\t펼 연\tエン\t\t演技\tえんぎ\t연기\n応\t응할 응\tオウ\tこた(える)\t反応\tはんのう\t반응\n往\t갈 왕\tオウ\t\t往復\tおうふく\t왕복\n桜\t앵두 앵\tオウ\tさくら\t桜色\tさくらいろ\t벚꽃색\n可\t옳을 가\tカ\t\t可能\tかのう\t가능\n仮\t거짓 가\tカ、ケ\tかり\t仮定\tかてい\t가정\n価\t값 가\tカ\tあたい\t価格\tかかく\t가격\n河\t물 하\tカ\tかわ\t河川\tかせん\t하천\n過\t지날 과\tカ\tす(ぎる)、す(ごす)、あやま(つ)、あやま(ち)\t過去\tかこ\t과거\n快\t쾌할 쾌\tカイ\tこころよ(い)\t快晴\tかいせい\t쾌청\n解\t풀 해\tカイ、ゲ\tと(く)、と(かす)、と(ける)\t理解\tりかい\t이해\n格\t격식 격\tカク、コウ\t\t合格\tごうかく\t합격\n確\t굳을 확\tカク\tたし(か)、たし(かめる)\t確認\tかくにん\t확인\n額\t이마 액\tガク\tひたい\t金額\tきんがく\t금액\n刊\t새길 간\tカン\t\t週刊\tしゅうかん\t주간\n幹\t줄기 간\tカン\tみき\t新幹線\tしんかんせん\t신칸센\n慣\t익숙할 관\tカン\tな(れる)、な(らす)\t習慣\tしゅうかん\t습관\n眼\t눈 안\tガン、ゲン\tまなこ\t眼科\tがんか\t안과\n紀\t벼리 기\tキ\t\t世紀\tせいき\t세기\n基\t터 기\tキ\tもと、もとい\t基本\tきほん\t기본\n寄\t부칠 기\tキ\tよ(る)、よ(せる)\t寄付\tきふ\t기부\n規\t법 규\tキ\t\t定規\tじょうぎ\t자\n喜\t기쁠 희\tキ\tよろこ(ぶ)\t喜劇\tきげき\t희극\n技\t재주 기\tギ\tわざ\t技術\tぎじゅつ\t기술\n義\t옳을 의\tギ\t\t正義\tせいぎ\t정의\n逆\t거스릴 역\tギャク\tさか、さか(らう)\t逆転\tぎゃくてん\t역전\n久\t오랠 구\tキュウ、ク\tひさ(しい)\t永久\tえいきゅう\t영구\n旧\t옛 구\tキュウ\t\t旧式\tきゅうしき\t구식\n救\t구원할 구\tキュウ\tすく(う)\t救助\tきゅうじょ\t구조\n居\t살 거\tキョ\tい(る)\t住居\tじゅうきょ\t주거\n許\t허락할 허\tキョ\tゆる(す)\t許可\tきょか\t허가\n境\t지경 경\tキョウ、ケイ\tさかい\t国境\tこっきょう\t국경\n均\t고를 균\tキン\t\t平均\tへいきん\t평균\n禁\t금할 금\tキン\t\t禁止\tきんし\t금지\n句\t글귀 구\tク\t\t語句\tごく\t어구\n型\t모형 형\tケイ\tかた\t大型\tおおがた\t대형\n経\t지날 경\tケイ、キョウ\tへ(る)\t経験\tけいけん\t경험\n潔\t깨끗할 결\tケツ\tいさぎよ(い)\t清潔\tせいけつ\t청결\n件\t물건 건\tケン\t\t事件\tじけん\t사건\n険\t험할 험\tケン\tけわ(しい)\t危険\tきけん\t위험\n検\t검사할 검\tケン\t\t検査\tけんさ\t검사\n限\t한할 한\tゲン\tかぎ(る)\t制限\tせいげん\t제한\n現\t나타날 현\tゲン\tあらわ(れる)、あらわ(す)\t現在\tげんざい\t현재\n減\t덜 감\tゲン\tへ(る)、へ(らす)\t減少\tげんしょう\t감소\n故\t연고 고\tコ\tゆえ\t事故\tじこ\t사고\n個\t낱 개\tコ\t\t個人\tこじん\t개인\n護\t도울 호\tゴ\t\t保護\tほご\t보호\n効\t본받을 효\tコウ\tき(く)\t効果\tこうか\t효과\n厚\t두터울 후\tコウ\tあつ(い)\t厚紙\tあつがみ\t두꺼운 종이\n耕\t밭갈 경\tコウ\tたがや(す)\t農耕\tのうこう\t농경\n航\t배 항\tコウ\t\t航空\tこうくう\t항공\n鉱\t쇳돌 광\tコウ\t\t鉱山\tこうざん\t광산\n構\t얽을 구\tコウ\tかま(える)、かま(う)\t構成\tこうせい\t구성\n興\t일 흥\tコウ、キョウ\tおこ(る)、おこ(す)\t興味\tきょうみ\t흥미\n講\t욀 강\tコウ\t\t講義\tこうぎ\t강의\n告\t고할 고\tコク\tつ(げる)\t報告\tほうこく\t보고\n混\t섞을 혼\tコン\tま(じる)、ま(ざる)、ま(ぜる)、こ(む)\t混雑\tこんざつ\t혼잡\n査\t조사할 사\tサ\t\t調査\tちょうさ\t조사\n再\t두 재\tサイ、サ\tふたた(び)\t再生\tさいせい\t재생\n災\t재앙 재\tサイ\tわざわ(い)\t災害\tさいがい\t재해\n妻\t아내 처\tサイ\tつま\t夫妻\tふさい\t부부\n採\t캘 채\tサイ\tと(る)\t採用\tさいよう\t채용\n際\t즈음 제\tサイ\tきわ\t国際\tこくさい\t국제\n在\t있을 재\tザイ\tあ(る)\t存在\tそんざい\t존재\n財\t재물 재\tザイ、サイ\t\t財産\tざいさん\t재산\n罪\t허물 죄\tザイ\tつみ\t犯罪\tはんざい\t범죄\n殺\t죽일 살\tサツ、サイ、セツ\tころ(す)\t殺虫剤\tさっちゅうざい\t살충제\n雑\t섞일 잡\tザツ、ゾウ\t\t雑誌\tざっし\t잡지\n酸\t실 산\tサン\tす(い)\t酸素\tさんそ\t산소\n賛\t도울 찬\tサン\t\t賛成\tさんせい\t찬성\n士\t선비 사\tシ\t\t博士\tはかせ\t박사\n支\t지탱할 지\tシ\tささ(える)\t支店\tしてん\t지점\n史\t사기 사\tシ\t\t歴史\tれきし\t역사\n志\t뜻 지\tシ\tこころざ(す)、こころざし\t意志\tいし\t의지\n枝\t가지 지\tシ\tえだ\t小枝\tこえだ\t잔가지\n師\t스승 사\tシ\t\t教師\tきょうし\t교사\n資\t재물 자\tシ\t\t資料\tしりょう\t자료\n飼\t기를 사\tシ\tか(う)\t飼育\tしいく\t사육\n示\t보일 시\tジ、シ\tしめ(す)\t表示\tひょうじ\t표시\n似\t닮을 사\tジ\tに(る)\t類似\tるいじ\t유사\n識\t알 식\tシキ\t\t知識\tちしき\t지식\n質\t바탕 질\tシツ、シチ、チ\t\t質問\tしつもん\t질문\n舎\t집 사\tシャ\t\t校舎\tこうしゃ\t학교 건물\n謝\t사례할 사\tシャ\tあやま(る)\t感謝\tかんしゃ\t감사\n授\t줄 수\tジュ\tさず(ける)、さず(かる)\t授業\tじゅぎょう\t수업\n修\t닦을 수\tシュウ、シュ\tおさ(める)、おさ(まる)\t修理\tしゅうり\t수리\n述\t펼 술\tジュツ\tの(べる)\t記述\tきじゅつ\t기술(서술)\n術\t재주 술\tジュツ\t\t手術\tしゅじゅつ\t수술\n準\t준할 준\tジュン\t\t準備\tじゅんび\t준비\n序\t차례 서\tジョ\t\t順序\tじゅんじょ\t순서\n招\t부를 초\tショウ\tまね(く)\t招待\tしょうたい\t초대\n証\t증거 증\tショウ\t\t証明\tしょうめい\t증명\n象\t코끼리 상\tショウ、ゾウ\t\t現象\tげんしょう\t현상\n賞\t상줄 상\tショウ\t\t賞品\tしょうひん\t상품\n条\t가지 조\tジョウ\t\t条件\tじょうけん\t조건\n状\t형상 상\tジョウ\t\t状態\tじょうたい\t상태\n常\t떳떳할 상\tジョウ\tつね、とこ\t日常\tにちじょう\t일상\n情\t뜻 정\tジョウ、セイ\tなさ(け)\t感情\tかんじょう\t감정\n織\t짤 직\tショク、シキ\tお(る)\t組織\tそしき\t조직\n職\t직분 직\tショク\t\t職業\tしょくぎょう\t직업\n制\t절제할 제\tセイ\t\t制服\tせいふく\t제복\n性\t성품 성\tセイ、ショウ\t\t性格\tせいかく\t성격\n政\t정사 정\tセイ、ショウ\tまつりごと\t政治\tせいじ\t정치\n勢\t형세 세\tセイ\tいきお(い)\t大勢\tおおぜい\t많은 사람\n精\t정할 정\tセイ、ショウ\t\t精神\tせいしん\t정신\n製\t지을 제\tセイ\t\t製品\tせいひん\t제품\n税\t세금 세\tゼイ\t\t税金\tぜいきん\t세금\n責\t꾸짖을 책\tセキ\tせ(める)\t責任\tせきにん\t책임\n績\t길쌈할 적\tセキ\t\t成績\tせいせき\t성적\n接\t이을 접\tセツ\tつ(ぐ)\t直接\tちょくせつ\t직접\n設\t베풀 설\tセツ\tもう(ける)\t設計\tせっけい\t설계\n絶\t끊을 절\tゼツ\tた(える)、た(やす)、た(つ)\t絶対\tぜったい\t절대\n祖\t할아비 조\tソ\t\t祖父\tそふ\t할아버지\n素\t본디 소\tソ、ス\t\t素材\tそざい\t소재\n総\t다 총\tソウ\t\t総合\tそうごう\t종합\n造\t지을 조\tゾウ\tつく(る)\t製造\tせいぞう\t제조\n像\t모양 상\tゾウ\t\t想像\tそうぞう\t상상\n増\t더할 증\tゾウ\tま(す)、ふ(える)、ふ(やす)\t増加\tぞうか\t증가\n則\t법칙 칙\tソク\t\t規則\tきそく\t규칙\n測\t헤아릴 측\tソク\tはか(る)\t観測\tかんそく\t관측\n属\t붙일 속\tゾク\t\t金属\tきんぞく\t금속\n率\t비율 률\tソツ、リツ\tひき(いる)\t確率\tかくりつ\t확률\n損\t덜 손\tソン\tそこ(なう)、そこ(ねる)\t損害\tそんがい\t손해\n貸\t빌릴 대\tタイ\tか(す)\t貸家\tかしや\t셋집\n態\t모습 태\tタイ\t\t態度\tたいど\t태도\n団\t둥글 단\tダン、トン\t\t団体\tだんたい\t단체\n断\t끊을 단\tダン\tた(つ)、ことわ(る)\t判断\tはんだん\t판단\n築\t쌓을 축\tチク\tきず(く)\t建築\tけんちく\t건축\n貯\t쌓을 저\tチョ\t\t貯金\tちょきん\t저금\n張\t베풀 장\tチョウ\tは(る)\t主張\tしゅちょう\t주장\n停\t머무를 정\tテイ\t\t停止\tていし\t정지\n提\t끌 제\tテイ\tさ(げる)\t提出\tていしゅつ\t제출\n程\t한도 정\tテイ\tほど\t日程\tにってい\t일정\n適\t맞을 적\tテキ\t\t適当\tてきとう\t적당\n統\t거느릴 통\tトウ\tす(べる)\t伝統\tでんとう\t전통\n堂\t집 당\tドウ\t\t食堂\tしょくどう\t식당\n銅\t구리 동\tドウ\t\t青銅\tせいどう\t청동\n導\t인도할 도\tドウ\tみちび(く)\t指導\tしどう\t지도\n得\t얻을 득\tトク\tえ(る)、う(る)\t得意\tとくい\t자신 있음, 특기\n毒\t독 독\tドク\t\t中毒\tちゅうどく\t중독\n独\t홀로 독\tドク\tひと(り)\t独立\tどくりつ\t독립\n任\t맡길 임\tニン\tまか(せる)、まか(す)\t任務\tにんむ\t임무\n燃\t탈 연\tネン\tも(える)、も(やす)、も(す)\t燃料\tねんりょう\t연료\n能\t능할 능\tノウ\t\t能力\tのうりょく\t능력\n破\t깨뜨릴 파\tハ\tやぶ(る)、やぶ(れる)\t破損\tはそん\t파손\n犯\t범할 범\tハン\tおか(す)\t犯人\tはんにん\t범인\n判\t판단할 판\tハン、バン\t\t判定\tはんてい\t판정\n版\t판목 판\tハン\t\t出版\tしゅっぱん\t출판\n比\t견줄 비\tヒ\tくら(べる)\t対比\tたいひ\t대비\n肥\t살찔 비\tヒ\tこ(える)、こえ、こ(やす)、こ(やし)\t肥料\tひりょう\t비료\n非\t아닐 비\tヒ\t\t非常\tひじょう\t비상\n費\t쓸 비\tヒ\tつい(やす)、つい(える)\t費用\tひよう\t비용\n備\t갖출 비\tビ\tそな(える)、そな(わる)\t設備\tせつび\t설비\n評\t평할 평\tヒョウ\t\t評価\tひょうか\t평가\n貧\t가난할 빈\tヒン、ビン\tまず(しい)\t貧乏\tびんぼう\t가난\n布\t베 포\tフ\tぬの\t毛布\tもうふ\t담요\n婦\t며느리 부\tフ\t\t夫婦\tふうふ\t부부\n武\t호반 무\tブ、ム\t\t武士\tぶし\t무사\n復\t회복할 복\tフク\t\t回復\tかいふく\t회복\n複\t겹칠 복\tフク\t\t複雑\tふくざつ\t복잡\n仏\t부처 불\tブツ\tほとけ\t仏教\tぶっきょう\t불교\n粉\t가루 분\tフン\tこ、こな\t小麦粉\tこむぎこ\t밀가루\n編\t엮을 편\tヘン\tあ(む)\t編集\tへんしゅう\t편집\n弁\t고깔 변\tベン\t\t弁当\tべんとう\t도시락\n保\t지킬 보\tホ\tたも(つ)\t保存\tほぞん\t보존\n墓\t무덤 묘\tボ\tはか\t墓地\tぼち\t묘지\n報\t알릴 보\tホウ\tむく(いる)\t情報\tじょうほう\t정보\n豊\t풍년 풍\tホウ\tゆた(か)\t豊富\tほうふ\t풍부\n防\t막을 방\tボウ\tふせ(ぐ)\t予防\tよぼう\t예방\n貿\t무역할 무\tボウ\t\t貿易\tぼうえき\t무역\n暴\t사나울 폭\tボウ、バク\tあば(く)、あば(れる)\t乱暴\tらんぼう\t난폭\n脈\t줄기 맥\tミャク\t\t山脈\tさんみゃく\t산맥\n務\t힘쓸 무\tム\tつと(める)、つと(まる)\t事務\tじむ\t사무\n夢\t꿈 몽\tム\tゆめ\t夢中\tむちゅう\t열중함\n迷\t미혹할 미\tメイ\tまよ(う)\t迷路\tめいろ\t미로\n綿\t솜 면\tメン\tわた\t木綿\tもめん\t무명(면직물)\n輸\t보낼 수\tユ\t\t輸入\tゆにゅう\t수입\n余\t남을 여\tヨ\tあま(る)、あま(す)\t余分\tよぶん\t여분\n容\t얼굴 용\tヨウ\t\t内容\tないよう\t내용\n略\t간략할 략\tリャク\t\t省略\tしょうりゃく\t생략\n留\t머무를 류\tリュウ、ル\tと(める)、と(まる)\t留学\tりゅうがく\t유학\n領\t거느릴 령\tリョウ\t\t大統領\tだいとうりょう\t대통령\n歴\t지날 력\tレキ\t\t学歴\tがくれき\t학력","6":"胃\t밥통 위\tイ\t\t胃腸\tいちょう\t위와 장\n異\t다를 이\tイ\tこと\t異常\tいじょう\t이상\n遺\t남길 유\tイ、ユイ\t\t遺産\tいさん\t유산\n域\t지경 역\tイキ\t\t地域\tちいき\t지역\n宇\t집 우\tウ\t\t宇宙\tうちゅう\t우주\n映\t비칠 영\tエイ\tうつ(る)、うつ(す)、は(える)\t映画\tえいが\t영화\n延\t늘일 연\tエン\tの(びる)、の(べる)、の(ばす)\t延長\tえんちょう\t연장\n沿\t물따라갈 연\tエン\tそ(う)\t沿岸\tえんがん\t연안\n恩\t은혜 은\tオン\t\t恩人\tおんじん\t은인\n我\t나 아\tガ\tわれ、わ\t自我\tじが\t자아\n灰\t재 회\tカイ\tはい\t灰色\tはいいろ\t회색\n拡\t넓힐 확\tカク\t\t拡大\tかくだい\t확대\n革\t가죽 혁\tカク\tかわ\t革命\tかくめい\t혁명\n閣\t집 각\tカク\t\t内閣\tないかく\t내각\n割\t벨 할\tカツ\tわ(る)、わり、わ(れる)、さ(く)\t割合\tわりあい\t비율\n株\t그루 주\t\tかぶ\t株式\tかぶしき\t주식\n干\t방패 간\tカン\tほ(す)、ひ(る)\t干潮\tかんちょう\t간조\n巻\t책 권\tカン\tま(く)、まき\t巻物\tまきもの\t두루마리\n看\t볼 간\tカン\t\t看護\tかんご\t간호\n簡\t대쪽 간\tカン\t\t簡単\tかんたん\t간단\n危\t위태할 위\tキ\tあぶ(ない)、あや(うい)、あや(ぶむ)\t危険\tきけん\t위험\n机\t책상 궤\tキ\tつくえ\t勉強机\tべんきょうづくえ\t공부 책상\n揮\t휘두를 휘\tキ\t\t指揮\tしき\t지휘\n貴\t귀할 귀\tキ\tたっと(い)、とうと(い)、たっと(ぶ)、とうと(ぶ)\t貴重\tきちょう\t귀중\n疑\t의심할 의\tギ\tうたが(う)\t疑問\tぎもん\t의문\n吸\t마실 흡\tキュウ\tす(う)\t吸収\tきゅうしゅう\t흡수\n供\t이바지할 공\tキョウ、ク\tそな(える)、とも\t子供\tこども\t어린이\n胸\t가슴 흉\tキョウ\tむね、むな\t度胸\tどきょう\t배짱\n郷\t시골 향\tキョウ、ゴウ\t\t故郷\tこきょう\t고향\n勤\t부지런할 근\tキン、ゴン\tつと(める)、つと(まる)\t通勤\tつうきん\t통근\n筋\t힘줄 근\tキン\tすじ\t筋肉\tきんにく\t근육\n系\t이어맬 계\tケイ\t\t体系\tたいけい\t체계\n敬\t공경 경\tケイ\tうやま(う)\t尊敬\tそんけい\t존경\n警\t깨우칠 경\tケイ\t\t警察\tけいさつ\t경찰\n劇\t심할 극\tゲキ\t\t劇場\tげきじょう\t극장\n激\t격할 격\tゲキ\tはげ(しい)\t感激\tかんげき\t감격\n穴\t구멍 혈\tケツ\tあな\t落とし穴\tおとしあな\t함정\n券\t문서 권\tケン\t\t乗車券\tじょうしゃけん\t승차권\n絹\t비단 견\tケン\tきぬ\t絹糸\tきぬいと\t명주실\n権\t권세 권\tケン、ゴン\t\t権利\tけんり\t권리\n憲\t법 헌\tケン\t\t憲法\tけんぽう\t헌법\n源\t근원 원\tゲン\tみなもと\t資源\tしげん\t자원\n厳\t엄할 엄\tゲン、ゴン\tおごそ(か)、きび(しい)\t厳重\tげんじゅう\t엄중\n己\t몸 기\tコ、キ\tおのれ\t自己\tじこ\t자기\n呼\t부를 호\tコ\tよ(ぶ)\t呼吸\tこきゅう\t호흡\n誤\t그르칠 오\tゴ\tあやま(る)\t誤解\tごかい\t오해\n后\t임금 후\tコウ\t\t皇后\tこうごう\t황후\n孝\t효도 효\tコウ\t\t孝行\tこうこう\t효도\n皇\t임금 황\tコウ、オウ\t\t天皇\tてんのう\t천황\n紅\t붉을 홍\tコウ、ク\tべに、くれない\t紅茶\tこうちゃ\t홍차\n降\t내릴 강\tコウ\tお(りる)、お(ろす)、ふ(る)\t以降\tいこう\t이후\n鋼\t강철 강\tコウ\tはがね\t鉄鋼\tてっこう\t철강\n刻\t새길 각\tコク\tきざ(む)\t時刻\tじこく\t시각\n穀\t곡식 곡\tコク\t\t穀物\tこくもつ\t곡물\n骨\t뼈 골\tコツ\tほね\t骨折\tこっせつ\t골절\n困\t곤할 곤\tコン\tこま(る)\t困難\tこんなん\t곤란\n砂\t모래 사\tサ、シャ\tすな\t砂糖\tさとう\t설탕\n座\t자리 좌\tザ\tすわ(る)\t座席\tざせき\t좌석\n済\t건널 제\tサイ\tす(む)、す(ます)\t経済\tけいざい\t경제\n裁\t마를 재\tサイ\tた(つ)、さば(く)\t裁判\tさいばん\t재판\n策\t꾀 책\tサク\t\t対策\tたいさく\t대책\n冊\t책 책\tサツ、サク\t\t一冊\tいっさつ\t한 권\n蚕\t누에 잠\tサン\tかいこ\t養蚕\tようさん\t양잠\n至\t이를 지\tシ\tいた(る)\t至急\tしきゅう\t매우 급함\n私\t사사 사\tシ\tわたくし、わたし\t私立\tしりつ\t사립\n姿\t모양 자\tシ\tすがた\t姿勢\tしせい\t자세\n視\t볼 시\tシ\t\t視力\tしりょく\t시력\n詞\t말 사\tシ\t\t歌詞\tかし\t가사\n誌\t기록할 지\tシ\t\t雑誌\tざっし\t잡지\n磁\t자석 자\tジ\t\t磁石\tじしゃく\t자석\n射\t쏠 사\tシャ\tい(る)\t注射\tちゅうしゃ\t주사\n捨\t버릴 사\tシャ\tす(てる)\t四捨五入\tししゃごにゅう\t반올림\n尺\t자 척\tシャク\t\t尺度\tしゃくど\t척도\n若\t같을 약\tジャク、ニャク\tわか(い)、も(しくは)\t若者\tわかもの\t젊은이\n樹\t나무 수\tジュ\t\t樹木\tじゅもく\t수목\n収\t거둘 수\tシュウ\tおさ(める)、おさ(まる)\t収入\tしゅうにゅう\t수입\n宗\t마루 종\tシュウ、ソウ\t\t宗教\tしゅうきょう\t종교\n就\t나아갈 취\tシュウ、ジュ\tつ(く)、つ(ける)\t就職\tしゅうしょく\t취직\n衆\t무리 중\tシュウ、シュ\t\t観衆\tかんしゅう\t관중\n従\t좇을 종\tジュウ、ショウ、ジュ\tしたが(う)、したが(える)\t従業員\tじゅうぎょういん\t종업원\n縦\t세로 종\tジュウ\tたて\t縦書き\tたてがき\t세로쓰기\n縮\t줄일 축\tシュク\tちぢ(む)、ちぢ(まる)、ちぢ(める)、ちぢ(れる)、ちぢ(らす)\t短縮\tたんしゅく\t단축\n熟\t익을 숙\tジュク\tう(れる)\t成熟\tせいじゅく\t성숙\n純\t순수할 순\tジュン\t\t単純\tたんじゅん\t단순\n処\t곳 처\tショ\t\t処理\tしょり\t처리\n署\t마을 서\tショ\t\t署名\tしょめい\t서명\n諸\t모두 제\tショ\t\t諸国\tしょこく\t여러 나라\n除\t덜 제\tジョ、ジ\tのぞ(く)\t掃除\tそうじ\t청소\n承\t이을 승\tショウ\tうけたまわ(る)\t承認\tしょうにん\t승인\n将\t장수 장\tショウ\t\t将来\tしょうらい\t장래\n傷\t다칠 상\tショウ\tきず、いた(む)、いた(める)\t負傷\tふしょう\t부상\n障\t막을 장\tショウ\tさわ(る)\t故障\tこしょう\t고장\n蒸\t찔 증\tジョウ\tむ(す)、む(れる)、む(らす)\t蒸気\tじょうき\t증기\n針\t바늘 침\tシン\tはり\t方針\tほうしん\t방침\n仁\t어질 인\tジン、ニ\t\t仁義\tじんぎ\t인의\n垂\t드리울 수\tスイ\tた(れる)、た(らす)\t垂直\tすいちょく\t수직\n推\t밀 추\tスイ\tお(す)\t推理\tすいり\t추리\n寸\t마디 촌\tスン\t\t寸法\tすんぽう\t치수\n盛\t성할 성\tセイ、ジョウ\tも(る)、さか(る)、さか(ん)\t盛大\tせいだい\t성대\n聖\t성인 성\tセイ\t\t神聖\tしんせい\t신성\n誠\t정성 성\tセイ\tまこと\t誠実\tせいじつ\t성실\n舌\t혀 설\tゼツ\tした\t舌打ち\tしたうち\t혀를 참\n宣\t베풀 선\tセン\t\t宣言\tせんげん\t선언\n専\t오로지 전\tセン\tもっぱ(ら)\t専門\tせんもん\t전문\n泉\t샘 천\tセン\tいずみ\t温泉\tおんせん\t온천\n洗\t씻을 세\tセン\tあら(う)\t洗顔\tせんがん\t세안\n染\t물들 염\tセン\tそ(める)、そ(まる)、し(みる)、し(み)\t感染\tかんせん\t감염\n銭\t돈 전\tセン\tぜに\t金銭\tきんせん\t금전\n善\t착할 선\tゼン\tよ(い)\t改善\tかいぜん\t개선\n奏\t아뢸 주\tソウ\tかな(でる)\t演奏\tえんそう\t연주\n窓\t창 창\tソウ\tまど\t窓口\tまどぐち\t창구\n創\t비롯할 창\tソウ\tつく(る)\t創造\tそうぞう\t창조\n装\t꾸밀 장\tソウ、ショウ\tよそお(う)\t服装\tふくそう\t복장\n層\t층 층\tソウ\t\t高層\tこうそう\t고층\n操\t잡을 조\tソウ\tみさお、あやつ(る)\t体操\tたいそう\t체조\n蔵\t감출 장\tゾウ\tくら\t冷蔵庫\tれいぞうこ\t냉장고\n臓\t오장 장\tゾウ\t\t心臓\tしんぞう\t심장\n存\t있을 존\tソン、ゾン\t\t保存\tほぞん\t보존\n尊\t높을 존\tソン\tたっと(い)、とうと(い)、たっと(ぶ)、とうと(ぶ)\t尊重\tそんちょう\t존중\n退\t물러날 퇴\tタイ\tしりぞ(く)、しりぞ(ける)\t退院\tたいいん\t퇴원\n宅\t집 택\tタク\t\t住宅\tじゅうたく\t주택\n担\t멜 담\tタン\tかつ(ぐ)、にな(う)\t担当\tたんとう\t담당\n探\t찾을 탐\tタン\tさぐ(る)、さが(す)\t探検\tたんけん\t탐험\n誕\t낳을 탄\tタン\t\t誕生日\tたんじょうび\t생일\n段\t층계 단\tダン\t\t階段\tかいだん\t계단\n暖\t따뜻할 난\tダン\tあたた(か)、あたた(かい)、あたた(まる)、あたた(める)\t暖房\tだんぼう\t난방\n値\t값 치\tチ\tね、あたい\t価値\tかち\t가치\n宙\t집 주\tチュウ\t\t宙返り\tちゅうがえり\t공중제비\n忠\t충성 충\tチュウ\t\t忠実\tちゅうじつ\t충실\n著\t나타날 저\tチョ\tあらわ(す)、いちじる(しい)\t著者\tちょしゃ\t저자\n庁\t관청 청\tチョウ\t\t県庁\tけんちょう\t현청\n頂\t정수리 정\tチョウ\tいただ(く)、いただき\t頂上\tちょうじょう\t정상\n腸\t창자 장\tチョウ\t\t大腸\tだいちょう\t대장\n潮\t조수 조\tチョウ\tしお\t満潮\tまんちょう\t만조\n賃\t품삯 임\tチン\t\t家賃\tやちん\t집세\n痛\t아플 통\tツウ\tいた(い)、いた(む)、いた(める)\t頭痛\tずつう\t두통\n敵\t대적할 적\tテキ\tかたき\t敵対\tてきたい\t적대\n展\t펼 전\tテン\t\t展覧会\tてんらんかい\t전람회\n討\t칠 토\tトウ\tう(つ)\t検討\tけんとう\t검토\n党\t무리 당\tトウ\t\t政党\tせいとう\t정당\n糖\t엿 당\tトウ\t\t糖分\tとうぶん\t당분\n届\t이를 계\t\tとど(ける)、とど(く)\t届け出\tとどけで\t신고\n難\t어려울 난\tナン\tかた(い)、むずか(しい)\t難問\tなんもん\t어려운 문제\n乳\t젖 유\tニュウ\tちち、ち\t牛乳\tぎゅうにゅう\t우유\n認\t알 인\tニン\tみと(める)\t確認\tかくにん\t확인\n納\t들일 납\tノウ、ナッ、ナ、ナン、トウ\tおさ(める)、おさ(まる)\t納得\tなっとく\t납득\n脳\t뇌 뇌\tノウ\t\t頭脳\tずのう\t두뇌\n派\t갈래 파\tハ\t\t立派\tりっぱ\t훌륭함\n拝\t절 배\tハイ\tおが(む)\t参拝\tさんぱい\t참배\n背\t등 배\tハイ\tせ、せい、そむ(く)、そむ(ける)\t背景\tはいけい\t배경\n肺\t허파 폐\tハイ\t\t肺活量\tはいかつりょう\t폐활량\n俳\t배우 배\tハイ\t\t俳句\tはいく\t하이쿠\n班\t나눌 반\tハン\t\t班長\tはんちょう\t반장\n晩\t늦을 만\tバン\t\t今晩\tこんばん\t오늘 밤\n否\t아닐 부\tヒ\tいな\t否定\tひてい\t부정\n批\t비평할 비\tヒ\t\t批判\tひはん\t비판\n秘\t숨길 비\tヒ\tひ(める)\t秘密\tひみつ\t비밀\n俵\t나누어줄 표\tヒョウ\tたわら\t土俵\tどひょう\t스모 씨름판\n腹\t배 복\tフク\tはら\t空腹\tくうふく\t공복\n奮\t떨칠 분\tフン\tふる(う)\t興奮\tこうふん\t흥분\n並\t나란히 병\tヘイ\tなみ、なら(べる)、なら(ぶ)、なら(びに)\t並木\tなみき\t가로수\n陛\t대궐섬돌 폐\tヘイ\t\t陛下\tへいか\t폐하\n閉\t닫을 폐\tヘイ\tと(じる)、と(ざす)、し(める)、し(まる)\t閉会\tへいかい\t폐회\n片\t조각 편\tヘン\tかた\t破片\tはへん\t파편\n補\t기울 보\tホ\tおぎな(う)\t補助\tほじょ\t보조\n暮\t저물 모\tボ\tく(れる)、く(らす)\t夕暮れ\tゆうぐれ\t해질녘\n宝\t보배 보\tホウ\tたから\t宝石\tほうせき\t보석\n訪\t찾을 방\tホウ\tおとず(れる)、たず(ねる)\t訪問\tほうもん\t방문\n亡\t망할 망\tボウ、モウ\tな(い)\t死亡\tしぼう\t사망\n忘\t잊을 망\tボウ\tわす(れる)\t忘年会\tぼうねんかい\t송년회\n棒\t막대 봉\tボウ\t\t鉄棒\tてつぼう\t철봉\n枚\t낱 매\tマイ\t\t枚数\tまいすう\t매수\n幕\t장막 막\tマク、バク\t\t開幕\tかいまく\t개막\n密\t빽빽할 밀\tミツ\t\t密度\tみつど\t밀도\n盟\t맹세 맹\tメイ\t\t同盟\tどうめい\t동맹\n模\t본뜰 모\tモ、ボ\t\t模型\tもけい\t모형\n訳\t번역할 역\tヤク\tわけ\t通訳\tつうやく\t통역\n郵\t우편 우\tユウ\t\t郵便\tゆうびん\t우편\n優\t넉넉할 우\tユウ\tやさ(しい)、すぐ(れる)\t優勝\tゆうしょう\t우승\n預\t맡길 예\tヨ\tあず(ける)、あず(かる)\t預金\tよきん\t예금\n幼\t어릴 유\tヨウ\tおさな(い)\t幼児\tようじ\t유아\n欲\t하고자할 욕\tヨク\tほっ(する)、ほ(しい)\t意欲\tいよく\t의욕\n翌\t다음날 익\tヨク\t\t翌日\tよくじつ\t다음 날\n乱\t어지러울 란\tラン\tみだ(れる)、みだ(す)\t混乱\tこんらん\t혼란\n卵\t알 란\tラン\tたまご\t生卵\tなまたまご\t날달걀\n覧\t볼 람\tラン\t\t観覧\tかんらん\t관람\n裏\t속 리\tリ\tうら\t裏口\tうらぐち\t뒷문\n律\t법칙 률\tリツ、リチ\t\t法律\tほうりつ\t법률\n臨\t임할 림\tリン\tのぞ(む)\t臨時\tりんじ\t임시\n朗\t밝을 랑\tロウ\tほが(らか)\t朗読\tろうどく\t낭독\n論\t논할 론\tロン\t\t討論\tとうろん\t토론"};
+(function(){
+"use strict";
+// ---------- data ----------
+const K = [];           // all kanji objects
+const BY = {1:[],2:[],3:[],4:[],5:[],6:[]};
+for (let g=1; g<=6; g++){
+  const raw = (window.KANJI_DATA||{})[g] || "";
+  raw.split("\n").forEach(line=>{
+    if(!line.trim()) return;
+    const f = line.split("\t");
+    const o = {k:f[0], g, hun:f[1]||"", on:f[2]||"", kun:f[3]||"", ew:f[4]||"", er:f[5]||"", em:f[6]||""};
+    K.push(o); BY[g].push(o);
+  });
+}
+const MAP = Object.fromEntries(K.map(o=>[o.k,o]));
+
+// ---------- storage ----------
+const SKEY = "kyoiku-kanji-v1";
+function load(){ try{ return JSON.parse(localStorage.getItem(SKEY))||{}; }catch(e){ return {}; } }
+let S = Object.assign({grade:1, known:{}, wrong:{}, qtype:"hun", qlen:10, autoSay:false, stats:{}}, load());
+function save(){ try{ localStorage.setItem(SKEY, JSON.stringify(S)); }catch(e){} }
+
+// ---------- helpers ----------
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle = a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pool = ()=> S.grade==="all" ? K : BY[S.grade];
+const gname = g=> g==="all" ? "전체(1~6학년)" : g+"학년";
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("show"),1600);}
+const plain = s=>s.replace(/[()（）\-.]/g,"");
+
+// ---------- speech ----------
+let jaVoice=null;
+function pickVoice(){ if(!("speechSynthesis" in window)) return;
+  const vs=speechSynthesis.getVoices(); jaVoice = vs.find(v=>/^ja/i.test(v.lang)&&v.localService) || vs.find(v=>/^ja/i.test(v.lang)) || null; }
+if("speechSynthesis" in window){ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; }
+function say(text){
+  if(!("speechSynthesis" in window)){ toast("이 브라우저는 음성 기능을 지원하지 않아요"); return; }
+  if(!jaVoice) pickVoice();
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(plain(text)); u.lang="ja-JP"; u.rate=0.85; if(jaVoice) u.voice=jaVoice;
+  speechSynthesis.speak(u);
+  if(!jaVoice) toast("일본어 음성이 설치되어 있지 않으면 소리가 안 날 수 있어요");
+}
+window.__say = say;
+
+// ---------- detail block ----------
+function detailHTML(o){
+  const sayBtn = t=> t ? `<button class="say" data-say="${esc(t)}" aria-label="발음 듣기">🔊</button>` : "";
+  return `<div class="k">${o.k}</div>
+  <div class="hun">${esc(o.hun)}</div>
+  <dl class="rd">
+    <dt>음독</dt><dd>${esc(o.on)||"—"} ${sayBtn(o.on.split("、")[0] ? katakanaToHira(o.on.split("、")[0]) : "")}</dd>
+    <dt>훈독</dt><dd>${esc(o.kun)||"—"} ${sayBtn(o.kun.split("、")[0])}</dd>
+  </dl>
+  ${o.ew?`<div class="ex"><div class="w">${esc(o.ew)} ${sayBtn(o.er)}</div><div class="r">${esc(o.er)}</div><div class="small">${esc(o.em)}</div></div>`:""}
+  <div class="small muted" style="margin-top:10px">${o.g}학년</div>`;
+}
+function katakanaToHira(s){ return s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)); }
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-say]"); if(b){ e.stopPropagation(); say(b.dataset.say); }}, true);
+
+// ---------- views ----------
+let view = "home";
+function go(v, opts){ view=v; if(window.speechSynthesis) window.speechSynthesis.cancel(); render(opts); window.scrollTo(0,0); }
+
+function render(opts){
+  const app=$("#app");
+  if(view==="home") app.innerHTML=homeView(), bindHome();
+  else if(view==="cards") startCards(opts);
+  else if(view==="quizSetup") app.innerHTML=quizSetupView(opts), bindQuizSetup(opts);
+  else if(view==="quiz") startQuiz(opts);
+  else if(view==="list") app.innerHTML=listView(), bindList();
+  else if(view==="settings") app.innerHTML=settingsView(), bindSettings();
+}
+
+function topbar(title, back=true){
+  return `<header class="top">${back?`<button class="icon-btn" data-go="home">← 처음</button>`:""}
+  <h1>${back?esc(title):`<span class="seal">漢</span>${esc(title)}`}</h1>
+  ${back?"":`<button class="icon-btn" data-go="settings">설정</button>`}</header>`;
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]"); if(b) go(b.dataset.go);});
+
+function knownCount(arr){ return arr.filter(o=>S.known[o.k]).length; }
+function wrongIn(arr){ return arr.filter(o=>S.wrong[o.k]); }
+
+function homeView(){
+  let g="";
+  for(let i=1;i<=6;i++){
+    const n=BY[i].length, kc=knownCount(BY[i]);
+    g+=`<button class="grade ${S.grade==i?"on":""}" data-grade="${i}"><b>${i}학년</b><span class="cnt">${kc} / ${n}자</span>
+      <div class="bar"><i style="width:${n?kc/n*100:0}%"></i></div></button>`;
+  }
+  const akc=knownCount(K);
+  const p=pool(), wn=wrongIn(p).length;
+  return `${topbar("일본어 교육한자 1026",false)}
+  <div class="grades">${g}</div>
+  <div class="all-row"><button class="grade ${S.grade==="all"?"on":""}" data-grade="all"><b>전체</b><div class="bar"><i style="width:${akc/K.length*100}%"></i></div><span class="cnt">${akc} / ${K.length}자</span></button></div>
+  <h2>${gname(S.grade)} 학습하기</h2>
+  <div class="modes">
+    <button class="mode" id="mCards"><div class="ic">札</div><b>카드 학습</b><span>한자 → 뜻·읽기 넘겨 보며 외우기</span></button>
+    <button class="mode" id="mUnknown"><div class="ic">新</div><b>안 외운 한자만</b><span>아직 '알아요' 하지 않은 ${p.length-knownCount(p)}자</span></button>
+    <button class="mode" id="mQuiz"><div class="ic">問</div><b>퀴즈</b><span>뜻·읽기·한자 고르기 4지선다</span></button>
+    <button class="mode" id="mWrong" ${wn?"":"disabled"}><div class="ic">復</div><b>오답 복습</b><span>틀린 한자 ${wn}자 다시 풀기</span></button>
+    <button class="mode" id="mList" style="grid-column:1/-1"><div class="ic">覧</div><b>한자 목록</b><span>학년별 전체 보기 · 검색 · 외운 한자 표시</span></button>
+  </div>
+  <p class="small muted" style="margin-top:22px;text-align:center">인터넷 없이 동작합니다 · 학습 기록은 이 기기의 브라우저에 저장됩니다</p>`;
+}
+function bindHome(){
+  document.querySelectorAll("[data-grade]").forEach(b=>b.onclick=()=>{S.grade=b.dataset.grade==="all"?"all":+b.dataset.grade;save();render();});
+  $("#mCards").onclick=()=>go("cards",{list:pool()});
+  $("#mUnknown").onclick=()=>{const l=pool().filter(o=>!S.known[o.k]); if(!l.length){toast("모두 외웠어요! 🎉");return;} go("cards",{list:l,shuffle:true,title:"안 외운 한자"});};
+  $("#mQuiz").onclick=()=>go("quizSetup",{});
+  $("#mWrong").onclick=()=>go("quizSetup",{wrongOnly:true});
+  $("#mList").onclick=()=>go("list");
+}
+
+// ---------- cards ----------
+function startCards(opts){
+  let list = opts.list.slice();
+  let shuffled = !!opts.shuffle;
+  const base = list.slice();
+  if(shuffled) list=shuffle(list);
+  let i=0, flipped=false;
+  const title = (opts.title||"카드 학습")+" · "+gname(S.grade);
+  function draw(){
+    const o=list[i];
+    const badge = S.known[o.k]?`<span class="badge k">외움</span>`:(S.wrong[o.k]?`<span class="badge w">오답</span>`:"");
+    $("#app").innerHTML = `${topbar(title)}
+    <div class="study-head"><span class="title"></span><span class="prog">${i+1} / ${list.length}</span>
+      <button class="icon-btn" id="shuf">${shuffled?"순서대로":"섞기"}</button></div>
+    <div class="card flash" id="flash">${badge}
+      ${flipped ? `<div class="back">${detailHTML(o)}</div>` :
+        `<div class="big">${o.k}</div><div class="hint">눌러서 뜻·읽기 보기 (스페이스)</div>`}
+    </div>
+    <div class="actions"><button class="btn no" id="no">몰라요</button><button class="btn yes" id="yes">알아요</button></div>
+    <div class="nav"><button class="btn ghost" id="prev">← 이전</button><button class="btn ghost" id="next">다음 →</button></div>`;
+    $("#flash").onclick=flip;
+    $("#yes").onclick=()=>mark(true);
+    $("#no").onclick=()=>mark(false);
+    $("#prev").onclick=()=>move(-1);
+    $("#next").onclick=()=>move(1);
+    $("#shuf").onclick=()=>{shuffled=!shuffled; list= shuffled?shuffle(base):base.slice(); i=0; flipped=false; draw();};
+    if(flipped && S.autoSay && o.er) say(o.er);
+  }
+  function flip(){ flipped=!flipped; draw(); }
+  function move(d){ i=(i+d+list.length)%list.length; flipped=false; draw(); }
+  function mark(ok){
+    const o=list[i];
+    if(ok){ S.known[o.k]=1; delete S.wrong[o.k]; } else { delete S.known[o.k]; S.wrong[o.k]=(S.wrong[o.k]||0)+1; if(!flipped){flipped=true; save(); draw(); return;} }
+    save();
+    if(i===list.length-1){ toast(`${list.length}자 한 바퀴 완료!`); }
+    move(1);
+  }
+  document.onkeydown = e=>{
+    if(view!=="cards") return;
+    if(e.key===" "){e.preventDefault();flip();}
+    else if(e.key==="ArrowRight") move(1);
+    else if(e.key==="ArrowLeft") move(-1);
+    else if(e.key==="ArrowUp"||e.key==="1") mark(true);
+    else if(e.key==="ArrowDown"||e.key==="2") mark(false);
+  };
+  draw();
+}
+
+// ---------- quiz ----------
+const QT = {
+  hun:{label:"뜻 맞히기", desc:"한자를 보고 훈음 고르기"},
+  read:{label:"읽기 맞히기", desc:"단어를 보고 읽는 법 고르기"},
+  kanji:{label:"한자 고르기", desc:"훈음을 보고 한자 고르기"},
+  mix:{label:"섞어서", desc:"세 가지 유형을 무작위로"}
+};
+function quizSetupView(opts){
+  const p = opts.wrongOnly ? wrongIn(pool()) : pool();
+  const types = Object.entries(QT).map(([k,v])=>`<button class="chip ${S.qtype===k?"on":""}" data-qt="${k}">${v.label}</button>`).join("");
+  const lens = [10,20,50,"all"].map(n=>`<button class="chip ${S.qlen==n?"on":""}" data-ql="${n}">${n==="all"?"전부("+p.length+")":n+"문제"}</button>`).join("");
+  return `${topbar(opts.wrongOnly?"오답 복습":"퀴즈")}
+  <div class="card">
+    <div class="muted small">${gname(S.grade)} · ${opts.wrongOnly?"틀린 한자 ":""}${p.length}자</div>
+    <h2>문제 유형</h2><div class="qtypes">${types}</div>
+    <p class="small muted" id="qdesc">${QT[S.qtype].desc}</p>
+    <h2>문제 수</h2><div class="qtypes">${lens}</div>
+    <button class="btn pri" style="width:100%;margin-top:20px" id="start">시작하기</button>
+  </div>`;
+}
+function bindQuizSetup(opts){
+  document.querySelectorAll("[data-qt]").forEach(b=>b.onclick=()=>{S.qtype=b.dataset.qt;save();render(opts);});
+  document.querySelectorAll("[data-ql]").forEach(b=>b.onclick=()=>{S.qlen=b.dataset.ql==="all"?"all":+b.dataset.ql;save();render(opts);});
+  $("#start").onclick=()=>go("quiz",opts);
+}
+function makeQ(o, type, src){
+  if(type==="mix") type=["hun","read","kanji"][Math.random()*3|0];
+  if(type==="read" && !o.er) type="hun";
+  const others = shuffle(src.filter(x=>x.k!==o.k));
+  const field = type==="hun"?"hun": type==="read"?"er":"k";
+  const seen=new Set([o[field]]), opts=[o];
+  for(const x of others){ if(opts.length>=4) break; if(x[field] && !seen.has(x[field])){ seen.add(x[field]); opts.push(x);} }
+  if(opts.length<4){ for(const x of shuffle(K)){ if(opts.length>=4) break; if(x[field]&&!seen.has(x[field])){seen.add(x[field]);opts.push(x);} } }
+  return {o, type, field, opts:shuffle(opts)};
+}
+function startQuiz(opts){
+  const src0 = opts.wrongOnly ? wrongIn(pool()) : pool();
+  if(!src0.length){ toast("문제가 없어요"); go("home"); return; }
+  const n = S.qlen==="all" ? src0.length : Math.min(S.qlen, src0.length);
+  // prioritise not-yet-known kanji a little
+  const picked = shuffle(src0).sort((a,b)=>(S.known[a.k]?1:0)-(S.known[b.k]?1:0)+ (Math.random()-.5)).slice(0,n);
+  const distractSrc = pool().length>=8 ? pool() : K;
+  const qs = picked.map(o=>makeQ(o, S.qtype, distractSrc));
+  let i=0, score=0, missed=[];
+  const title = (opts.wrongOnly?"오답 복습":"퀴즈")+" · "+gname(S.grade);
+  function draw(){
+    const q=qs[i], o=q.o;
+    let prompt;
+    if(q.type==="hun") prompt=`<div class="ask">이 한자의 뜻(훈음)은?</div><div class="qk">${o.k}</div>`;
+    else if(q.type==="read") prompt=`<div class="ask">이 단어의 읽는 법은?</div><div class="qw">${esc(o.ew)}</div><div class="small muted">${esc(o.em)}</div>`;
+    else prompt=`<div class="ask">이 뜻에 맞는 한자는?</div><div class="qt">${esc(o.hun)}</div>`;
+    const cls = q.type==="kanji"?"jp": q.type==="read"?"jr":"";
+    $("#app").innerHTML = `${topbar(title)}
+    <div class="study-head"><span class="title"></span><span class="prog">${i+1} / ${qs.length} · 맞힘 ${score}</span></div>
+    <div class="bar" style="margin-bottom:12px"><i style="width:${i/qs.length*100}%"></i></div>
+    <div class="card q">${prompt}</div>
+    <div class="opts">${q.opts.map((x,j)=>`<button class="opt ${cls}" data-i="${j}">${esc(x[q.field])}</button>`).join("")}</div>
+    <div class="feedback" id="fb"></div>
+    <div id="after"></div>`;
+    document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+  }
+  function answer(j){
+    const q=qs[i], o=q.o, chosen=q.opts[j], ok=chosen.k===o.k;
+    document.querySelectorAll(".opt").forEach((b,idx)=>{ b.disabled=true;
+      if(q.opts[idx].k===o.k) b.classList.add("right"); else if(idx===j) b.classList.add("wrong"); });
+    const st=S.stats[o.k]||(S.stats[o.k]={c:0,w:0});
+    if(ok){ score++; st.c++; if(opts.wrongOnly || S.wrong[o.k]){ delete S.wrong[o.k]; } }
+    else { st.w++; S.wrong[o.k]=(S.wrong[o.k]||0)+1; delete S.known[o.k]; missed.push(o); }
+    save();
+    $("#fb").innerHTML = ok?`<span style="color:var(--ok)">정답! ⭕</span>`:`<span style="color:var(--bad)">오답 ❌</span>`;
+    $("#after").innerHTML = `<div class="card" style="margin-top:10px;text-align:center"><div class="back">${detailHTML(o)}</div></div>
+      <button class="btn pri" style="width:100%;margin-top:10px" id="nextQ">${i===qs.length-1?"결과 보기":"다음 문제 →"}</button>`;
+    $("#nextQ").onclick=next; $("#nextQ").focus();
+    if(S.autoSay) say(q.type==="read"?o.er:(o.er||o.kun));
+  }
+  function next(){ i++; if(i<qs.length) draw(); else done(); }
+  function done(){
+    const pct=Math.round(score/qs.length*100);
+    $("#app").innerHTML = `${topbar(title)}
+    <div class="card result">
+      <div class="muted">결과</div>
+      <div class="score">${score} / ${qs.length}</div>
+      <div class="muted">${pct}% ${pct===100?"완벽해요! 🎉":pct>=80?"잘했어요! 👍":"조금 더 연습해 봐요 💪"}</div>
+      ${missed.length?`<div style="margin-top:16px" class="small muted">틀린 한자 (오답 목록에 저장됨)</div><div class="wronglist">${missed.map(o=>`<span>${o.k}</span>`).join("")}</div>`:""}
+      <div class="actions" style="margin-top:20px">
+        <button class="btn ghost" data-go="home">처음으로</button>
+        <button class="btn pri" id="again">다시 풀기</button>
+      </div>
+      ${missed.length?`<button class="btn no" style="width:100%;margin-top:10px" id="retryWrong">틀린 것만 바로 다시</button>`:""}
+    </div>`;
+    $("#again").onclick=()=>go("quiz",opts);
+    const r=$("#retryWrong"); if(r) r.onclick=()=>go("quiz",{wrongOnly:true});
+  }
+  document.onkeydown = e=>{
+    if(view!=="quiz") return;
+    const n=+e.key; if(n>=1&&n<=4){ const b=document.querySelectorAll(".opt")[n-1]; if(b&&!b.disabled) b.click(); }
+    else if(e.key==="Enter"){ const b=$("#nextQ"); if(b){ e.preventDefault(); b.click(); } }
+  };
+  draw();
+}
+
+// ---------- list ----------
+let listFilter="all", listQuery="";
+function listView(){
+  return `${topbar("한자 목록 · "+gname(S.grade))}
+  <input class="search" id="q" placeholder="한자·뜻·읽기로 검색 (예: 물, みず, スイ)" value="${esc(listQuery)}">
+  <div class="filters">
+    ${[["all","전체"],["known","외운 한자"],["unknown","안 외운 한자"],["wrong","오답"]].map(([k,v])=>`<button class="chip ${listFilter===k?"on":""}" data-f="${k}">${v}</button>`).join("")}
+  </div>
+  <div class="small muted" id="lc" style="margin-bottom:8px"></div>
+  <div class="grid" id="grid"></div>`;
+}
+function bindList(){
+  const fill=()=>{
+    const q=listQuery.trim(), qh=katakanaToHira(q);
+    const items = pool().filter(o=>{
+      if(listFilter==="known"&&!S.known[o.k]) return false;
+      if(listFilter==="unknown"&&S.known[o.k]) return false;
+      if(listFilter==="wrong"&&!S.wrong[o.k]) return false;
+      if(!q) return true;
+      return o.k===q || o.hun.includes(q) || o.ew.includes(q) || katakanaToHira(o.on).includes(qh) || plain(o.kun).includes(qh) || o.er.includes(qh);
+    });
+    $("#lc").textContent = items.length+"자";
+    $("#grid").innerHTML = items.map(o=>`<button class="cell ${S.known[o.k]?"known":""} ${S.wrong[o.k]?"wrong":""}" data-k="${o.k}">${o.k}</button>`).join("");
+  };
+  fill();
+  $("#q").oninput=e=>{listQuery=e.target.value; fill();};
+  document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{listFilter=b.dataset.f; render();});
+  $("#grid").onclick=e=>{const c=e.target.closest("[data-k]"); if(c) openDetail(MAP[c.dataset.k], fill);};
+}
+function openDetail(o, onChange){
+  const m=document.createElement("div"); m.className="modal";
+  const draw=()=>{ m.innerHTML=`<div class="card"><button class="close" aria-label="닫기">×</button><div class="back">${detailHTML(o)}</div>
+    <div class="actions"><button class="btn no" id="dn">${S.wrong[o.k]?"오답에서 빼기":"오답에 넣기"}</button>
+    <button class="btn yes" id="dy">${S.known[o.k]?"외움 취소":"외웠어요"}</button></div></div>`;
+    m.querySelector(".close").onclick=()=>m.remove();
+    m.querySelector("#dy").onclick=()=>{ if(S.known[o.k]) delete S.known[o.k]; else {S.known[o.k]=1; delete S.wrong[o.k];} save(); draw(); onChange&&onChange(); };
+    m.querySelector("#dn").onclick=()=>{ if(S.wrong[o.k]) delete S.wrong[o.k]; else S.wrong[o.k]=1; save(); draw(); onChange&&onChange(); };
+  };
+  m.onclick=e=>{ if(e.target===m) m.remove(); };
+  draw(); document.body.appendChild(m);
+}
+
+// ---------- settings ----------
+function settingsView(){
+  const v = jaVoice ? `${esc(jaVoice.name)}` : "찾지 못함";
+  return `${topbar("설정")}
+  <div class="card">
+    <div class="toggle-row"><div><b>자동 발음</b><div class="small muted">카드를 뒤집거나 퀴즈 답을 고르면 읽어 줌</div></div>
+      <input type="checkbox" id="auto" ${S.autoSay?"checked":""} style="width:22px;height:22px"></div>
+    <div class="toggle-row"><div><b>일본어 음성</b><div class="small muted">${v}</div></div><button class="icon-btn" id="test">테스트</button></div>
+    <div class="toggle-row"><div><b>학습 기록 백업</b><div class="small muted">다른 기기로 옮길 때 사용</div></div>
+      <span><button class="icon-btn" id="exp">내보내기</button> <button class="icon-btn" id="imp">가져오기</button></span></div>
+    <div class="toggle-row"><div><b>기록 초기화</b><div class="small muted">외운 한자·오답 기록 전부 삭제</div></div><button class="icon-btn" id="reset" style="color:var(--bad)">초기화</button></div>
+  </div>
+  <h2>도움말</h2>
+  <div class="card small" style="line-height:1.7">
+    · 이 파일 하나만 있으면 인터넷 없이 PC·스마트폰 어디서든 열 수 있어요.<br>
+    · 학습 기록은 기기·브라우저별로 저장돼요. 다른 기기로 옮기려면 백업 기능을 쓰세요.<br>
+    · 발음은 기기에 내장된 일본어 음성을 사용해요. 소리가 안 나면 기기 설정에서 일본어 음성(TTS)을 설치하세요.<br>
+    · 키보드: 카드 — 스페이스(뒤집기) ←→(이동) ↑(알아요) ↓(몰라요) / 퀴즈 — 1~4(선택) Enter(다음)
+  </div>`;
+}
+function bindSettings(){
+  $("#auto").onchange=e=>{S.autoSay=e.target.checked;save();};
+  $("#test").onclick=()=>say("こんにちは。かんじを べんきょう しましょう。");
+  $("#reset").onclick=()=>{ if(confirm("외운 한자와 오답 기록을 모두 지울까요? 되돌릴 수 없어요.")){ S.known={};S.wrong={};S.stats={};save();toast("초기화했어요"); render(); } };
+  $("#exp").onclick=()=>{
+    const data=JSON.stringify({known:S.known,wrong:S.wrong,stats:S.stats});
+    const box=prompt("아래 코드를 복사해서 다른 기기의 '가져오기'에 붙여 넣으세요.", btoa(unescape(encodeURIComponent(data))));
+  };
+  $("#imp").onclick=()=>{
+    const code=prompt("백업 코드를 붙여 넣으세요."); if(!code) return;
+    try{ const d=JSON.parse(decodeURIComponent(escape(atob(code.trim())))); S.known=d.known||{}; S.wrong=d.wrong||{}; S.stats=d.stats||{}; save(); toast("가져왔어요"); render(); }
+    catch(e){ toast("코드가 올바르지 않아요"); }
+  };
+}
+
+render();
+if (window.__PWA && "serviceWorker" in navigator && /^https?:/.test(location.protocol)) {
+  Promise.resolve().catch(()=>{});
+}
+})();
+</script>
+</body>
+</html>
